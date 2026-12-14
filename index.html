@@ -30,34 +30,131 @@
             outline-offset: 2px;
         }
         .app-shell { height: 100%; height: 100dvh; }
+        :root {
+            --ink: #142a33;
+            --muted: #4c6370;
+            --line: #d7e3e5;
+            --accent: #116b60;
+            --accent-dark: #0c554d;
+            --canvas: #e4edef;
+        }
         .toolbar {
+            position: relative;
+            z-index: 60;
             display: grid;
             grid-template-columns: minmax(0, 1fr) auto;
-            gap: .5rem .75rem;
-            padding: .5rem clamp(.5rem, 2vw, 1rem);
+            align-items: center;
+            gap: .375rem .75rem;
+            padding: .5rem clamp(.625rem, 2vw, 1.5rem);
+            border-bottom: 1px solid #2c4751;
+            background: var(--ink);
+            color: #f4faf9;
         }
-        .toolbar-search { grid-column: 1 / -1; }
+        .brand-icon {
+            display: grid;
+            width: 2rem;
+            height: 2rem;
+            flex: none;
+            place-items: center;
+            border-radius: .625rem;
+            background: #b9f1d7;
+            color: #173e37;
+        }
+        .toolbar-search {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            min-width: 0;
+            border: 1px solid #48606a;
+            border-radius: .625rem;
+            background: #233c47;
+            color: #f5fafb;
+        }
+        .toolbar-search input::placeholder { color: #bfccd1; }
+        .toolbar-search input::-webkit-search-cancel-button { display: none; }
+        .toolbar-search:focus-within { border-color: #b9f1d7; }
+        .toolbar button:focus-visible, .toolbar summary:focus-visible, .toolbar input:focus-visible {
+            outline: 2px solid #b9f1d7;
+            outline-offset: 2px;
+        }
+        .toolbar-search input:focus-visible { outline-offset: -2px; }
+        .toolbar-actions { display: flex; gap: .375rem; align-items: center; }
+        .toolbar-actions > button {
+            border: 1px solid #83c3ab;
+            background: #b9f1d7;
+            color: #133f37;
+        }
+        .toolbar-actions > button[aria-expanded="true"] { background: #244743; color: #e0fff2; }
+        .tool-menu { position: relative; }
+        .tool-menu summary { cursor: pointer; list-style: none; color: #f4faf9; border: 1px solid #48606a; }
+        .tool-menu summary::-webkit-details-marker { display: none; }
+        .tool-menu summary:hover, .tool-menu[open] summary { background: #2f4851; }
+        .tool-popover {
+            position: absolute;
+            z-index: 1;
+            inset-inline-end: 0;
+            inset-block-start: calc(100% + .5rem);
+            width: 11rem;
+            padding: .375rem;
+            background: white;
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: .75rem;
+            box-shadow: 0 12px 30px #142a3333;
+        }
+        .tool-popover button { width: 100%; justify-content: flex-start; }
+        .tool-popover button:hover { background: #edf5f2; }
+        .tool-popover button:focus-visible { outline-color: var(--accent); }
         .workspace {
             display: flex;
             flex-direction: column;
             flex: 1;
             min-height: 0;
+            background: var(--canvas);
         }
         .map-workspace { flex: 1; min-height: 0; min-width: 0; }
-        .map-viewport { container-type: size; touch-action: none; }
+        .map-viewport {
+            container-type: size;
+            touch-action: none;
+            background-color: var(--canvas);
+            background-image: radial-gradient(#8da9b4 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+        .map-viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
         .map-image { display: block; max-width: 100%; max-height: 100cqh; }
         .map-placeholder {
-            width: min(100cqw, 160cqh);
+            width: min(92cqw, 144cqh);
             aspect-ratio: 8 / 5;
             display: grid;
             place-items: center;
-            background-color: #f8fafc;
-            background-image: linear-gradient(#dbe4ef 1px, transparent 1px),
-                linear-gradient(90deg, #dbe4ef 1px, transparent 1px);
+            background-color: #f2f8f8;
+            background-image: linear-gradient(#cbdcde 1px, transparent 1px),
+                linear-gradient(90deg, #cbdcde 1px, transparent 1px);
             background-size: 24px 24px;
         }
-        .toolbar-search input::-webkit-search-cancel-button { display: none; }
-        .inventory-panel { flex: 0 1 58%; min-height: 0; }
+        .map-zoom {
+            background: #fafffe;
+            border: 1px solid #b8cdcf;
+            border-radius: .75rem;
+            color: var(--ink);
+            box-shadow: 0 3px 12px #142a3324;
+        }
+        .map-edit-tools { border-bottom: 1px solid #dfc58c; background: #fff4d7; color: #563d13; }
+        .inventory-panel {
+            flex: 0 1 56%;
+            min-height: 0;
+            background: #f7faf9;
+            border-top: 1px solid #b6cacc;
+            border-radius: 1rem 1rem 0 0;
+            box-shadow: 0 -4px 18px #163c4520;
+        }
+        .panel-header {
+            flex: none;
+            padding: .5rem .625rem;
+            border-bottom: 1px solid var(--line);
+            background: white;
+        }
+        .panel-scroll { overscroll-behavior: contain; }
         .control {
             display: inline-flex;
             align-items: center;
@@ -70,16 +167,61 @@
             font-size: .875rem;
             font-weight: 600;
         }
-        .panel-scroll { overscroll-behavior: contain; }
+        .primary-action { background: var(--accent); color: white; }
+        .primary-action:hover { background: var(--accent-dark); }
+        .plain-action { color: var(--accent-dark); }
+        .plain-action:hover, .map-zoom button:hover { background: #e4f1ed; }
+        .zone-row, .inventory-card, .inventory-form {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: .75rem;
+        }
+        .zone-row:hover { background: #eaf6f1; border-color: #abbfb9; }
+        .zone-count {
+            padding: .25rem .5rem;
+            border-radius: .375rem;
+            background: #edf3f1;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+        .inventory-form { border-color: #abcfc2; }
+        .form-field {
+            display: grid;
+            gap: .25rem;
+            min-width: 0;
+            font-size: .8125rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .inventory-form input, .inventory-form select, .inventory-form textarea {
+            width: 100%;
+            min-height: 44px;
+            padding: .5rem;
+            border: 1px solid #aebfc3;
+            border-radius: .5rem;
+            background: white;
+            font-weight: 400;
+        }
+        .inventory-form input:focus-visible, .inventory-form select:focus-visible, .inventory-form textarea:focus-visible {
+            outline-color: var(--accent);
+        }
+        @media (max-width: 359px) {
+            .map-edit-tools button svg { display: none; }
+            .map-edit-tools input { width: 2.5rem; }
+        }
         @media (min-width: 800px) {
-            .toolbar { grid-template-columns: minmax(10rem, 1fr) minmax(14rem, 32rem) auto; align-items: center; }
+            .toolbar { grid-template-columns: minmax(12rem, 1fr) minmax(13rem, 30rem) auto; padding-block: .75rem; }
             .toolbar-search { grid-column: 2; grid-row: 1; }
             .workspace { flex-direction: row; }
-            .inventory-panel { flex: 0 0 clamp(20rem, 32vw, 27rem); }
+            .inventory-panel { flex: 0 0 clamp(20rem, 32vw, 28rem); }
+            .map-zoom { bottom: 1rem; right: 1rem; }
+        }
+        @media (min-width: 800px), (min-width: 600px) and (max-height: 500px) {
+            .inventory-panel { border-radius: 0; border-top: 0; border-left: 1px solid #b6cacc; box-shadow: -4px 0 18px #163c4514; }
         }
         @media (min-width: 600px) and (max-height: 500px) {
             .workspace { flex-direction: row; }
-            .inventory-panel { flex: 0 0 44%; border-top: 0; border-left-width: 1px; }
+            .inventory-panel { flex-basis: 42%; }
         }
         @media (prefers-reduced-motion: reduce) {
             .animate-ping-small { animation: none !important; }
@@ -231,11 +373,34 @@
 
             const fileInputRef = useRef(null);
             const dataInputRef = useRef(null);
+            const toolsRef = useRef(null);
+            const panelScrollRef = useRef(null);
             const [itemFormMode, setItemFormMode] = useState('closed');
             const [formData, setFormData] = useState({ id: '', name: '', quantity: 1, unit: '台', status: 'normal', image: null, note: '', zoneId: null });
             const [originalItemId, setOriginalItemId] = useState(null);
             const [originalZoneId, setOriginalZoneId] = useState(null);
             const itemFileInputRef = useRef(null);
+
+            useEffect(() => {
+                const dismissTools = (event) => {
+                    const tools = toolsRef.current;
+                    if (tools?.open && !tools.contains(event.target)) tools.open = false;
+                };
+                document.addEventListener('pointerdown', dismissTools);
+                return () => document.removeEventListener('pointerdown', dismissTools);
+            }, []);
+
+            const startMapEditing = () => {
+                panelScrollRef.current?.scrollTo({ top: 0 });
+                setIsEditing(true);
+                setItemFormMode('closed');
+            };
+
+            const runTool = (action) => {
+                toolsRef.current.open = false;
+                toolsRef.current.querySelector('summary').focus();
+                action();
+            };
 
             const requestUpdateMapStyle = () => {
                 if (!tickingRef.current) {
@@ -492,6 +657,7 @@
                 handleMarkerMove(e.touches[0].clientX, e.touches[0].clientY); 
             };
             const handleMarkerDragEnd = () => {
+                panelScrollRef.current?.scrollTo({ top: 0 });
                 setDraggingId(null);
                 setSearchTerm('');
                 setIsSidebarOpen(true);
@@ -523,6 +689,7 @@
             };
 
             const openAddMode = () => {
+                panelScrollRef.current?.scrollTo({ top: 0 });
                 const initialZoneId = activeZone?.id ?? inventoryData[0]?.id ?? null;
                 setFormData({ id: '', name: '', quantity: 1, unit: '台', status: 'normal', image: null, note: '', zoneId: initialZoneId });
                 setOriginalItemId(null); 
@@ -649,6 +816,7 @@
             };
 
             const resetInventoryView = () => {
+                panelScrollRef.current?.scrollTo({ top: 0 });
                 setActiveZoneId(null);
                 setSearchTerm('');
                 setItemFormMode('closed');
@@ -689,42 +857,65 @@
             }, [activeZone, searchQuery, inventoryData]);
 
             const renderItemForm = () => (
-                <div className="bg-slate-50 p-3 rounded-xl border border-blue-200 shadow-sm animate-in fade-in zoom-in-95 duration-200">
+                <div className="inventory-form p-3 sm:p-4">
                     <div className="flex justify-between items-center mb-2">
-                        <h3 className="font-bold text-slate-700 text-sm">{itemFormMode === 'add' ? '新增項目' : '編輯項目'}</h3>
+                        <h3 className="font-bold text-slate-900">{itemFormMode === 'add' ? '新增項目' : '編輯項目'}</h3>
                         <button onClick={() => setItemFormMode('closed')} aria-label="關閉項目表單" className="control hover:bg-slate-200"><X size={16} className="text-slate-400"/></button>
                     </div>
-                    <div className="space-y-2">
-                        <div className="flex flex-col gap-1">
-                            <label className="text-[10px] text-slate-500 font-bold uppercase">所屬區域</label>
-                            <select aria-label="所屬區域" className="w-full px-2 py-1.5 border rounded text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" value={inventoryData.findIndex(zone => zone.id === formData.zoneId)}
-                                onChange={(e) => {
-                                    const zone = inventoryData[Number(e.target.value)];
-                                    setFormData(prev => ({ ...prev, zoneId: zone?.id ?? null }));
-                                }}>
+                    <div className="space-y-3">
+                        <label className="form-field">
+                            所屬區域
+                            <select value={inventoryData.findIndex(zone => zone.id === formData.zoneId)} onChange={(e) => {
+                                const zone = inventoryData[Number(e.target.value)];
+                                setFormData(prev => ({ ...prev, zoneId: zone?.id ?? null }));
+                            }}>
                                 <option value={-1} disabled>請選擇區域</option>
                                 {inventoryData.map((zone, index) => (
                                     <option key={JSON.stringify(zone.id)} value={index}>{zone.name}</option>
                                 ))}
                             </select>
+                        </label>
+                        <label className="form-field">
+                            編號
+                            <input type="text" placeholder="編號" value={formData.id} onChange={(e) => setFormData({...formData, id: e.target.value})} />
+                        </label>
+                        <label className="form-field">
+                            名稱
+                            <input type="text" placeholder="名稱" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
+                        </label>
+                        <div className="grid grid-cols-[1fr_1fr_1.4fr] gap-2">
+                            <label className="form-field">
+                                數量
+                                <input type="number" value={formData.quantity} onChange={(e) => setFormData({...formData, quantity: parseInt(e.target.value) || 1})} />
+                            </label>
+                            <label className="form-field">
+                                單位
+                                <input type="text" value={formData.unit} onChange={(e) => setFormData({...formData, unit: e.target.value})} />
+                            </label>
+                            <label className="form-field">
+                                狀態
+                                <select value={formData.status} onChange={(e) => setFormData({...formData, status: e.target.value})}>
+                                    <option value="normal">正常</option>
+                                    <option value="warning">注意</option>
+                                    <option value="maintenance">維修</option>
+                                </select>
+                            </label>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <div className={`w-12 h-12 bg-slate-200 rounded flex items-center justify-center overflow-hidden cursor-pointer transition-all ${isItemDragOver ? 'ring-2 ring-blue-500 scale-110 bg-blue-100' : ''}`} onClick={() => itemFileInputRef.current.click()} onDragOver={handleItemDragOver} onDragLeave={handleItemDragLeave} onDrop={handleItemDrop}>
-                                {formData.image ? <img src={formData.image} className="w-full h-full object-cover"/> : <ImageIcon size={20} className="text-slate-400"/>}
-                            </div>
-                            <input type="file" ref={itemFileInputRef} onChange={handleItemImageUpload} accept="image/*" className="hidden" /><button onClick={() => itemFileInputRef.current.click()} className="text-xs border px-2 py-1 rounded bg-white hover:bg-gray-50">上傳</button>
+                        <label className="form-field">
+                            備註 (選填)
+                            <textarea className="resize-y" rows="2" value={formData.note || ''} onChange={(e) => setFormData({...formData, note: e.target.value})} />
+                        </label>
+                        <div className={`flex items-center gap-2 rounded-lg border border-dashed p-2 ${isItemDragOver ? 'border-emerald-700 bg-emerald-50' : 'border-slate-300 bg-slate-50'}`}
+                            onDragOver={handleItemDragOver} onDragLeave={handleItemDragLeave} onDrop={handleItemDrop}>
+                            <span className="w-11 h-11 bg-slate-200 rounded-md flex items-center justify-center overflow-hidden">
+                                {formData.image ? <img src={formData.image} className="w-full h-full object-cover" alt="項目圖片" /> : <ImageIcon size={20} className="text-slate-600" />}
+                            </span>
+                            <input type="file" ref={itemFileInputRef} onChange={handleItemImageUpload} accept="image/*" className="hidden" />
+                            <button onClick={() => itemFileInputRef.current.click()} className="control plain-action">上傳圖片</button>
                         </div>
-                        <input type="text" aria-label="編號" placeholder="編號" className="w-full px-2 py-1.5 border rounded text-sm" value={formData.id} onChange={(e) => setFormData({...formData, id: e.target.value})} />
-                        <input type="text" aria-label="名稱" placeholder="名稱" className="w-full px-2 py-1.5 border rounded text-sm" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
                         <div className="flex gap-2">
-                            <input type="number" aria-label="數量" className="w-1/3 px-2 py-1.5 border rounded text-sm" value={formData.quantity} onChange={(e) => setFormData({...formData, quantity: parseInt(e.target.value) || 1})} />
-                            <input type="text" aria-label="單位" placeholder="單位" className="w-2/3 px-2 py-1.5 border rounded text-sm" value={formData.unit} onChange={(e) => setFormData({...formData, unit: e.target.value})} />
-                        </div>
-                        <select aria-label="狀態" className="w-full px-2 py-1.5 border rounded text-sm bg-white" value={formData.status} onChange={(e) => setFormData({...formData, status: e.target.value})}><option value="normal">正常</option><option value="warning">注意</option><option value="maintenance">維修</option></select>
-                        <textarea aria-label="備註 (選填)" placeholder="備註 (選填)" className="w-full px-2 py-1.5 border rounded text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500" rows="2" value={formData.note || ''} onChange={(e) => setFormData({...formData, note: e.target.value})} />
-                        <div className="flex gap-2">
-                            <button onClick={() => setItemFormMode('closed')} className="flex-1 bg-gray-200 text-gray-700 py-1.5 rounded text-sm font-bold hover:bg-gray-300 transition-colors">取消</button>
-                            <button onClick={handleSaveItem} className="flex-1 bg-blue-600 text-white py-1.5 rounded text-sm font-bold flex items-center justify-center gap-1 hover:bg-blue-700 transition-colors"><Save size={14} /> 儲存</button>
+                            <button onClick={() => setItemFormMode('closed')} className="control flex-1 bg-slate-100 text-slate-700 hover:bg-slate-200">取消</button>
+                            <button onClick={handleSaveItem} className="control primary-action flex-1"><Save size={14} /> 儲存</button>
                         </div>
                     </div>
                 </div>
@@ -742,23 +933,23 @@
                         </div>
                     )}
 
-                    <header className="toolbar shrink-0 border-b border-slate-200 bg-white">
+                    <header className="toolbar shrink-0">
                         <div className="flex min-w-0 items-center gap-2">
-                            <div className="hidden sm:block bg-blue-700 text-white p-2 rounded-lg shrink-0"><Package size={20} /></div>
+                            <div className="brand-icon" aria-hidden="true"><Package size={18} /></div>
                             {isEditingTitle ? (
-                                <input autoFocus aria-label="系統名稱" className="w-full min-w-0 border-b-2 border-blue-500 font-bold"
+                                <input autoFocus aria-label="系統名稱" className="w-full min-w-0 bg-transparent border-b border-emerald-300 font-bold"
                                     value={appTitle} onChange={(e) => setAppTitle(e.target.value)} onBlur={() => setIsEditingTitle(false)}
                                     onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
                             ) : (
-                                <h1 className="min-w-0 font-bold text-slate-900">
-                                    <button className="flex min-h-[44px] max-w-full items-center gap-1 text-left" title="編輯系統名稱" onClick={() => setIsEditingTitle(true)}>
-                                        <span className="truncate">{appTitle}</span><Pencil size={13} className="shrink-0 text-slate-500" />
+                                <h1 className="min-w-0 font-bold sm:text-lg">
+                                    <button className="flex min-h-[44px] max-w-full items-center gap-1.5 text-left" title="編輯系統名稱" onClick={() => setIsEditingTitle(true)}>
+                                        <span className="truncate">{appTitle}</span><Pencil size={13} className="shrink-0 text-emerald-200" />
                                     </button>
                                 </h1>
                             )}
                         </div>
-                        <div className="toolbar-search flex min-w-0 items-center rounded-lg border border-slate-300 bg-slate-50">
-                            <Search size={18} className="ml-3 shrink-0 text-slate-500" aria-hidden="true" />
+                        <div className="toolbar-search">
+                            <Search size={18} className="ml-3 shrink-0 text-emerald-200" aria-hidden="true" />
                             <input type="search" aria-label="搜尋區域、財產名稱或編號" placeholder="搜尋區域、財產名稱或編號"
                                 className="min-w-0 flex-1 bg-transparent px-2 min-h-[44px]" value={searchTerm}
                                 onChange={(e) => {
@@ -766,36 +957,40 @@
                                     setSearchTerm(e.target.value);
                                     setIsSidebarOpen(true);
                                 }} />
-                            {searchTerm && <button className="control text-slate-500" onClick={resetInventoryView} aria-label="清除搜尋"><X size={18} /></button>}
+                            {searchTerm && <button className="control text-white" onClick={resetInventoryView} aria-label="清除搜尋"><X size={18} /></button>}
                         </div>
-                        <div className="flex items-center gap-1 row-start-1 col-start-2 min-[800px]:col-start-3">
-                            <button className="control bg-slate-100 text-slate-700" onClick={() => dataInputRef.current.click()}>匯入</button>
-                            <button className="control bg-slate-100 text-slate-700" onClick={handleExportData}>匯出</button>
-                            <button className="control bg-blue-700 text-white" aria-expanded={isSidebarOpen} aria-controls="inventory-panel"
-                                onClick={() => setIsSidebarOpen(!isSidebarOpen)}>區域清單</button>
+                        <div className="toolbar-actions row-start-1 col-start-2 min-[800px]:col-start-3">
+                            <button className="control" aria-expanded={isSidebarOpen} aria-controls="inventory-panel"
+                                onClick={() => setIsSidebarOpen(!isSidebarOpen)}><Menu size={16} className="hidden sm:block" />區域清單</button>
+                            <details ref={toolsRef} className="tool-menu" onKeyDown={(event) => {
+                                if (event.key === 'Escape' && toolsRef.current.open) runTool(() => {});
+                            }}>
+                                <summary className="control">工具</summary>
+                                <div className="tool-popover">
+                                    {!isEditing && <>
+                                        <button className="control" onClick={() => runTool(startMapEditing)}><Edit3 size={16} /> 編輯地圖</button>
+                                        <button className="control" onClick={() => runTool(() => fileInputRef.current.click())}><Upload size={16} /> 更換地圖</button>
+                                    </>}
+                                    <button className="control" onClick={() => runTool(() => dataInputRef.current.click())}><FileJson size={16} /> 匯入</button>
+                                    <button className="control" onClick={() => runTool(handleExportData)}><Download size={16} /> 匯出</button>
+                                </div>
+                            </details>
                             <input type="file" ref={dataInputRef} onChange={handleImportData} accept=".json" className="hidden" />
+                            <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" />
                         </div>
                     </header>
 
                     <div className="workspace overflow-hidden">
-                        <section className="map-workspace flex flex-col bg-slate-200" aria-label="廠區地圖">
-                            <div className="flex flex-wrap shrink-0 items-center gap-1 px-2 py-1 bg-white border-b border-slate-200">
-                                <button onClick={() => { setIsEditing(!isEditing); setItemFormMode('closed'); }}
-                                    aria-pressed={isEditing} className={`control ${isEditing ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}`}>
-                                    {isEditing ? '完成編輯' : '編輯地圖'}
-                                </button>
-                                {isEditing ? (
-                                    <>
-                                        <button onClick={handleAddZone} className="control bg-blue-700 text-white"><Plus size={16} /> 新增區域</button>
-                                        <label className="flex min-h-[44px] items-center gap-1 px-1 text-sm text-slate-700">
-                                            標示大小 <input type="range" min="24" max="72" value={markerSize} onChange={(e) => setMarkerSize(Number(e.target.value))} className="w-16 sm:w-24 accent-blue-600" />
-                                        </label>
-                                    </>
-                                ) : (
-                                    <button onClick={() => fileInputRef.current.click()} className="control bg-slate-100 text-slate-700">更換地圖</button>
-                                )}
-                                <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" />
-                            </div>
+                        <section className="map-workspace flex flex-col" aria-label="廠區地圖">
+                            {isEditing && (
+                                <div className="map-edit-tools flex flex-wrap shrink-0 items-center gap-1 px-2 py-1">
+                                    <button onClick={() => setIsEditing(false)} className="control bg-amber-200 text-amber-950"><Save size={16} /> 完成編輯</button>
+                                    <button onClick={handleAddZone} className="control primary-action"><Plus size={16} /> 新增區域</button>
+                                    <label className="flex min-h-[44px] items-center gap-1 px-1 text-sm">
+                                        標示大小 <input type="range" min="24" max="72" value={markerSize} onChange={(e) => setMarkerSize(Number(e.target.value))} className="w-14 sm:w-24 accent-emerald-700" />
+                                    </label>
+                                </div>
+                            )}
                             <main
                                 ref={mapContainerRef}
                                 className="map-viewport flex-1 min-h-0 relative overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing"
@@ -853,7 +1048,7 @@
                                     ))}
                                 </div>
 
-                                <div className="absolute bottom-2 right-2 z-30 flex gap-1 rounded-lg bg-white p-1 shadow ui-interactive"
+                                <div className="absolute bottom-2 right-2 z-30 flex gap-0.5 p-0.5 map-zoom ui-interactive"
                                     onMouseDown={(e) => e.stopPropagation()}>
                                     <button className="control" aria-label="放大地圖" onClick={() => zoomMap(1.25)}><ZoomIn size={20} /></button>
                                     <button className="control" aria-label="縮小地圖" onClick={() => zoomMap(.8)}><ZoomOut size={20} /></button>
@@ -863,70 +1058,84 @@
                         </section>
 
                         {isSidebarOpen && <aside id="inventory-panel" aria-label="庫存清單"
-                            className="inventory-panel flex flex-col overflow-hidden border-t min-[800px]:border-l min-[800px]:border-t-0 border-slate-200 bg-white">
-                            <div className="panel-scroll flex-1 overflow-y-auto">
-                                <div className={`px-4 py-3 border-b flex items-start justify-between ${isEditing ? 'bg-yellow-50' : 'bg-slate-50'}`}>
-                                    <div className="flex-1 min-w-0 mr-2">
-                                        {activeZone && <button className="control -ml-2 text-blue-700" onClick={resetInventoryView}>返回區域清單</button>}
-                                        {isEditing && activeZone ? (
-                                            <div className="space-y-2 animate-in fade-in">
-                                                <div className="flex items-center gap-2 text-yellow-700 font-bold text-xs"><Edit3 size={12}/> 編輯分區</div>
-                                                <input type="text" aria-label="區域名稱" value={activeZone.name} onChange={(e) => handleUpdateZone('name', e.target.value)} className="w-full px-2 py-1.5 border rounded bg-white font-bold text-slate-800 text-sm focus:ring-2 focus:ring-yellow-400 outline-none" />
-                                                <div className="grid grid-cols-8 gap-2 mt-2">
-                                                    {['bg-red-500', 'bg-orange-500', 'bg-amber-500', 'bg-yellow-500', 'bg-lime-500', 'bg-green-500', 'bg-emerald-500', 'bg-teal-500', 'bg-cyan-500', 'bg-sky-500', 'bg-blue-500', 'bg-indigo-500', 'bg-violet-500', 'bg-purple-500', 'bg-fuchsia-500', 'bg-pink-500', 'bg-rose-500', 'bg-slate-500', 'bg-gray-500', 'bg-zinc-500', 'bg-neutral-500', 'bg-stone-500', 'bg-red-700', 'bg-orange-700', 'bg-green-700', 'bg-blue-700', 'bg-purple-700', 'bg-pink-700', 'bg-gray-700', 'bg-red-400', 'bg-blue-400', 'bg-green-400'].map((c, index) => (
-                                                        <button key={c} aria-label={`標示顏色 ${index + 1}`} aria-pressed={activeZone.color === c} onClick={() => handleUpdateZone('color', c)} className={`min-h-[32px] aspect-square rounded-lg ${c} ${activeZone.color === c ? 'ring-2 ring-offset-1 ring-slate-600 scale-110' : 'hover:scale-110'} transition-transform shadow-sm`} />
-                                                    ))}
-                                                </div>
-                                                <button onClick={handleDeleteZone} className="w-full mt-4 bg-red-100 text-red-600 py-1.5 rounded border border-red-200 text-xs font-bold flex items-center justify-center gap-1 hover:bg-red-200"><Trash2 size={12} /> 刪除此區域</button>
-                                            </div>
-                                        ) : (
-                                            <>
-                                                <h2 className="text-lg font-bold text-slate-800">{activeZone ? activeZone.name : (searchQuery ? '搜尋結果' : '區域清單')}</h2>
-                                                <p className="text-xs text-slate-500 mt-0.5">{activeZone ? activeZone.description : (searchQuery ? `找到 ${displayItems.length} 筆結果` : `共 ${inventoryData.length} 個區域`)}</p>
-                                            </>
+                            className="inventory-panel flex flex-col overflow-hidden">
+                            <div className="panel-header">
+                                <div className="flex items-center justify-between gap-1">
+                                    {activeZone ? (
+                                        <button className="control plain-action" onClick={resetInventoryView}><span aria-hidden="true">‹</span> 返回區域清單</button>
+                                    ) : (
+                                        <div className="min-w-0 px-1">
+                                            <h2 className="font-bold text-slate-900">{searchQuery ? '搜尋結果' : '區域清單'}</h2>
+                                            <p aria-live="polite" className="text-xs text-slate-600">{searchQuery ? `找到 ${displayItems.length} 筆結果` : `共 ${inventoryData.length} 個區域`}</p>
+                                        </div>
+                                    )}
+                                    <button onClick={() => setIsSidebarOpen(false)} aria-label="關閉清單" className="control text-slate-600 hover:bg-slate-100"><X size={20} /></button>
+                                </div>
+                                {activeZone && (
+                                    <div className="flex items-center justify-between gap-2 px-1 pb-0.5">
+                                        <div className="min-w-0">
+                                            <h2 className="truncate text-lg font-bold text-slate-900" title={activeZone.name}>{activeZone.name}</h2>
+                                            <p className="text-xs text-slate-600">{activeZone.items.length} 項財產</p>
+                                        </div>
+                                        {itemFormMode === 'closed' && !isEditing && (
+                                            <button onClick={openAddMode} className="control primary-action shrink-0"><Plus size={16} /> 新增項目</button>
                                         )}
                                     </div>
-                                    <button onClick={() => setIsSidebarOpen(false)} aria-label="關閉清單" className="control hover:bg-slate-200"><X size={20} className="text-slate-500" /></button>
-                                </div>
+                                )}
+                            </div>
 
-                                <div className="p-3 sm:p-4">
-                                    {activeZone && itemFormMode === 'add' && renderItemForm()}
-                                    {activeZone && itemFormMode === 'closed' && !isEditing && (
-                                        <button onClick={openAddMode} className="w-full min-h-[44px] mb-3 py-2 border-2 border-dashed border-blue-300 text-blue-600 rounded-xl flex items-center justify-center gap-1 hover:bg-blue-50 font-bold text-sm"><Plus size={16} /> 新增項目</button>
+                            <div ref={panelScrollRef} className="panel-scroll flex-1 overflow-y-auto">
+                                <div className="px-3 py-2 sm:px-4">
+                                    {activeZone?.description && <p className="mb-2 break-words text-sm text-slate-600">{activeZone.description}</p>}
+                                    {isEditing && activeZone && (
+                                        <div className="inventory-form p-3 mb-3 space-y-2">
+                                            <div className="flex items-center gap-2 text-amber-900 font-bold text-sm"><Edit3 size={12}/> 編輯區域</div>
+                                            <label className="form-field">
+                                                區域名稱
+                                                <input type="text" value={activeZone.name} onChange={(e) => handleUpdateZone('name', e.target.value)} />
+                                            </label>
+                                            <div className="grid grid-cols-8 gap-2 mt-2">
+                                                {['bg-red-500', 'bg-orange-500', 'bg-amber-500', 'bg-yellow-500', 'bg-lime-500', 'bg-green-500', 'bg-emerald-500', 'bg-teal-500', 'bg-cyan-500', 'bg-sky-500', 'bg-blue-500', 'bg-indigo-500', 'bg-violet-500', 'bg-purple-500', 'bg-fuchsia-500', 'bg-pink-500', 'bg-rose-500', 'bg-slate-500', 'bg-gray-500', 'bg-zinc-500', 'bg-neutral-500', 'bg-stone-500', 'bg-red-700', 'bg-orange-700', 'bg-green-700', 'bg-blue-700', 'bg-purple-700', 'bg-pink-700', 'bg-gray-700', 'bg-red-400', 'bg-blue-400', 'bg-green-400'].map((c, index) => (
+                                                    <button key={c} aria-label={`標示顏色 ${index + 1}`} aria-pressed={activeZone.color === c} onClick={() => handleUpdateZone('color', c)} className={`min-h-[32px] aspect-square rounded-lg ${c} ${activeZone.color === c ? 'ring-2 ring-offset-1 ring-slate-600 scale-110' : 'hover:scale-110'} transition-transform shadow-sm`} />
+                                                ))}
+                                            </div>
+                                            <button onClick={handleDeleteZone} className="control w-full mt-2 bg-red-50 text-red-800 border border-red-200 hover:bg-red-100"><Trash2 size={12} /> 刪除此區域</button>
+                                        </div>
                                     )}
-                                    <div className="space-y-3">
+                                    {activeZone && itemFormMode === 'add' && <div className="mb-3">{renderItemForm()}</div>}
+                                    <div className="space-y-2">
                                         {displayItems.length > 0 ? displayItems.map((item) => (
                                             <React.Fragment key={JSON.stringify([item.type, item.zoneId, item.id])}>
                                                 {item.type === 'zone' ? (
                                                     <button type="button" onClick={() => openZone(item.id)}
-                                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 flex gap-3 items-center text-left hover:bg-blue-50">
-                                                        <span className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-white ${item.color}`}>
+                                                        className="zone-row w-full p-2.5 flex gap-2.5 items-center text-left">
+                                                        <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 text-white ${item.color || "bg-slate-500"}`}>
                                                             <MapPin size={20} />
                                                         </span>
                                                         <span className="min-w-0 flex-1 break-words">
                                                             <span className="block font-bold text-slate-800">{item.name}</span>
                                                             {item.description && <span className="block text-sm text-slate-600">{item.description}</span>}
                                                         </span>
-                                                        <span className="shrink-0 text-sm text-slate-600">{item.items.length} 項</span>
+                                                        <span className="zone-count shrink-0 text-xs">{item.items.length} 項</span>
                                                     </button>
                                                 ) : (
                                                     itemFormMode === 'edit' && originalItemId === item.id && originalZoneId === (activeZone?.id ?? item.zoneId) ? (
                                                         renderItemForm()
                                                     ) : (
-                                                        <div className="bg-white border rounded-xl p-2 shadow-sm flex gap-3 items-start relative hover:shadow-md transition-shadow">
-                                                            <button className="w-12 h-12 sm:w-16 sm:h-16 bg-slate-100 rounded-lg overflow-hidden shrink-0 border cursor-zoom-in" onClick={() => setZoomedImage(item.image)} aria-label={`放大 ${item.name} 的圖片`}>
+                                                        <div className="inventory-card p-2 flex gap-2 items-start">
+                                                            <button className="w-11 h-11 bg-slate-100 rounded-lg overflow-hidden shrink-0 border cursor-zoom-in" onClick={() => setZoomedImage(item.image)} aria-label={`放大 ${item.name} 的圖片`}>
                                                                 <img src={item.image} className="w-full h-full object-cover" alt={item.name} />
                                                             </button>
                                                             <div className="flex-1 min-w-0 pt-0.5">
                                                                 <h3 className="font-bold text-slate-800 break-words text-sm">{item.name}</h3><p className="text-xs text-slate-600 font-mono mb-1 break-all">{item.id}</p>
                                                                 <div className="flex flex-wrap items-center gap-1 mb-1">
-                                                                    <span className="text-[10px] bg-slate-100 text-slate-600 px-1 py-0.5 rounded border">{item.quantity} {item.unit}</span>
-                                                                    {item.zoneName && <button className="min-h-[44px] text-xs text-blue-700 px-1 flex items-center gap-1 break-all" onClick={() => openZone(item.zoneId)}><MapPin size={12} className="shrink-0" /> {item.zoneName}</button>}
+                                                                    <span className="zone-count text-xs">{item.quantity} {item.unit}</span>
+                                                                    <StatusBadge status={item.status} />
+                                                                    {item.zoneName && <button className="min-h-[44px] text-xs plain-action rounded px-1 flex items-center gap-1 break-all" onClick={() => openZone(item.zoneId)}><MapPin size={12} className="shrink-0" /> {item.zoneName}</button>}
                                                                 </div>
-                                                                <StatusBadge status={item.status} />
                                                                 {item.note && <p className="text-xs text-slate-600 mt-1 break-words whitespace-pre-wrap border-t pt-1">{item.note}</p>}
                                                             </div>
-                                                            <div className="flex shrink-0 flex-col"><button aria-label={`編輯 ${item.name}`} onClick={() => openEditMode(item)} className="control text-slate-600 hover:text-blue-700"><Pencil size={16} /></button><button aria-label={`刪除 ${item.name}`} onClick={() => handleDeleteItem(item.id, item.zoneId)} className="control text-slate-600 hover:text-red-700"><Trash2 size={16} /></button></div>
+                                                            <div className="flex shrink-0 flex-col"><button aria-label={`編輯 ${item.name}`} onClick={() => openEditMode(item)} className="control plain-action"><Pencil size={16} /></button><button aria-label={`刪除 ${item.name}`} onClick={() => handleDeleteItem(item.id, item.zoneId)} className="control text-slate-600 hover:text-red-700"><Trash2 size={16} /></button></div>
                                                         </div>
                                                     )
                                                 )}
