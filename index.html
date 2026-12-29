@@ -511,6 +511,13 @@
             .sheet:not(.notice) { width: 100%; margin: auto 0 0; border-width: 2px 0 0; border-radius: 28px 28px 0 0; }
             .sheet:not(.notice)[data-phase="entering"] { animation-name: rise-in; }
             .sheet:not(.notice)[data-phase="leaving"] { animation-name: rise-out; }
+            .count-now { flex-basis: 100%; justify-content: space-between; gap: .25rem; }
+            .count-stat { gap: .25rem; font-size: .8125rem; }
+            .count-stat b { font-size: 1.75rem; }
+            .count-filter { display: none; }
+            .count-bar .segment.segment { flex-basis: 12rem; }
+            .count-bar .segment svg { display: none; }
+            .count-bar .segment .control { padding-inline: .625rem; }
             .tree-switches { flex: 1 1 100%; }
             .tree-tools .segment { flex: 1; }
             .sheet-body { padding-inline: 1rem; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
@@ -577,9 +584,12 @@
             background: var(--panel);
         }
         .count-bar .segment { flex: 1 1 15rem; max-width: 26rem; }
-        .count-now { display: flex; flex: 1 0 auto; align-items: baseline; gap: .5rem; font-size: .8125rem; font-weight: 700; color: var(--grey); }
-        .count-now b { font-family: var(--num); font-style: italic; font-size: 2rem; line-height: 1; color: var(--lime); }
-        .count-now .bad { color: #ff8a55; }
+        .count-now { display: flex; flex: 1 0 auto; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
+        .count-stat { display: flex; align-items: baseline; gap: .375rem; font-size: .875rem; font-weight: 700; color: var(--grey); white-space: nowrap; }
+        .count-stat b { font-family: var(--num); font-style: italic; font-size: 2rem; line-height: 1; color: var(--text); }
+        .count-stat.good b { color: var(--lime); }
+        .count-stat.bad, .count-stat.bad b { color: #ff8a55; }
+        .count-filter { font-size: .8125rem; font-weight: 700; color: var(--grey); }
         .count-track { position: absolute; inset: auto 0 0; display: flex; height: 4px; background: var(--cap-hi); }
         .count-track i { transition: width .35s var(--ease); background: var(--lime); }
         .count-track i + i { background: var(--hot); }
@@ -600,8 +610,67 @@
         @container (min-width: 720px) {
             .detail-card > .check-buttons { grid-area: actions; width: 14rem; margin: 0; }
         }
-        .map-marker.count-done .map-label::before { content: "✓ "; color: var(--lime); }
-        .map-marker.count-done[aria-pressed="true"] .map-label::before { color: inherit; }
+        /* 區域狀態：數字＝還沒盤完、勾＝盤完；橘色＝有問題、綠色＝沒問題；紅色 ERROR＝異常區域 */
+        [data-zone-state] { --st: var(--grey); --st-ink: var(--bg); }
+        [data-zone-state="issue"], [data-zone-state="done-issue"] { --st: var(--hot); }
+        [data-zone-state="clear"] { --st: var(--lime); }
+        [data-zone-state="error"] { --st: #d90429; --st-ink: #fff; }
+        [data-zone-state] .zone-no { background: var(--st); }
+        .state-badge {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            padding: 0 .75rem 0 .5rem;
+            border-radius: 99px;
+            background: var(--st);
+            color: var(--st-ink);
+            white-space: nowrap;
+            font-family: var(--num);
+            font-style: italic;
+            font-weight: 700;
+            font-size: 1.375rem;
+            line-height: 1.75rem;
+            letter-spacing: .03em;
+            animation: stamp .45s cubic-bezier(.2, 1.3, .4, 1) both;
+        }
+        @keyframes stamp { from { opacity: 0; transform: scale(2.2) rotate(-14deg); } }
+        .state-badge.cjk { font-size: .9375rem; letter-spacing: 0; }
+        @media (max-width: 379px) {
+            .state-badge.cjk { padding-inline: .5rem; font-size: .8125rem; }
+            .state-badge.cjk svg { display: none; }
+        }
+        .state-badge[data-zone-state="todo"] { padding-inline: .625rem; background: none; box-shadow: inset 0 0 0 2px var(--field); color: var(--grey); font-size: .8125rem; font-style: normal; animation: none; }
+        .open .branch-title .state-badge:not([data-zone-state="error"]) { background: var(--bg); color: var(--st); }
+        .zone-branch[data-zone-state]:not(.open, [data-zone-state="todo"]) .branch-head, .zone-row[data-zone-state]:not([data-zone-state="todo"]) { box-shadow: inset 0 0 0 2px var(--st); }
+        .count-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; padding-top: .25rem; }
+        .tag-issue, .open .branch-title .tag-issue { background: var(--hot); color: var(--bg); }
+        .panel-scroll, .tree-view { overflow-x: hidden; } /* 蓋章動畫放大時不要冒出橫向捲軸 */
+        .map-marker { --mark-min: 38px; }
+        .map-container[data-dense="true"] .map-marker { --mark-min: 28px; }
+        .map-marker:is([data-zone-state="clear"], [data-zone-state="done-issue"]):not([aria-pressed="true"]) { z-index: 5; } /* 盤完的不能蓋住還沒盤完的 */
+        .map-marker.marked .zone-no { padding: 0; box-shadow: 0 0 0 3px var(--bg), 0 3px 12px #000000cc; animation: stamp .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+        .map-marker.marked .zone-no b { background: var(--st); color: var(--st-ink); }
+        .map-marker.marked .zone-no svg { width: 78%; height: 78%; }
+        .map-marker.marked[aria-pressed="true"] .zone-no { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px #fff; }
+        .map-marker.marked .animate-ping-small { display: none; }
+        .map-marker.marked .map-label { background: var(--st); color: var(--st-ink); }
+        .map-marker:is([data-zone-state="issue"], [data-zone-state="done-issue"]) .zone-no::after {
+            content: "!";
+            position: absolute;
+            top: -22%;
+            right: -22%;
+            display: grid;
+            place-items: center;
+            width: 52%;
+            height: 52%;
+            border: 2px solid var(--hot);
+            border-radius: 99px;
+            background: var(--bg);
+            color: var(--hot);
+            font: 700 1em/1 var(--num);
+            font-size: .8em;
+        }
         .map-marker.count-out { opacity: .35; }
         .count-type { font-size: .9375rem; }
         .chips { display: flex; flex-wrap: wrap; gap: .375rem; }
@@ -949,6 +1018,20 @@
             return <dialog ref={ref} className={`sheet ${className}`} aria-label={label} onCancel={handleCancel} onClose={onClose} {...rest}>{children}</dialog>;
         };
 
+        const ZONE_STATE = {
+            todo: { text: '未盤完', cjk: true },
+            issue: { text: '有問題', cjk: true, icon: AlertCircle },
+            'done-issue': { text: '盤完・有問題', cjk: true, icon: Check },
+            clear: { text: 'CLEAR', icon: Check },
+            error: { text: 'ERROR', icon: X }
+        };
+        const countStateOf = ({ total, done, issue }) => done < total ? (issue ? 'issue' : 'todo') : (issue ? 'done-issue' : 'clear');
+        // 「異常區域」不論盤點結果一律是 ERROR
+        const isErrorZone = (zone) => String(zone.name ?? '').includes('異常區域');
+        const StateBadge = ({ state }) => {
+            const { text, cjk, icon: Icon } = ZONE_STATE[state] ?? {};
+            return text ? <span className={`state-badge ${cjk ? 'cjk' : ''}`} data-zone-state={state}>{Icon && <Icon size={18} strokeWidth={cjk ? 3 : 4} aria-hidden="true" />}{text}</span> : null;
+        };
         const ZoneNumber = ({ zone, number }) => <span className={`zone-no relative ${zone.color || 'bg-slate-500'}`}><b>{number}</b></span>;
 
         const DEFAULT_DESCRIPTIONS = ['新區域描述', '請匯入資料或開始編輯'];
@@ -1112,7 +1195,7 @@
             const [viewMode, setViewMode] = useState(() => readSetting('rgnz-view-mode', ['map', 'list']));
             const [itemView, setItemView] = useState(() => readSetting('rgnz-item-view', ['detail', 'gallery']));
             const [openZones, setOpenZones] = useState(() => new Set());
-            const [searchClosedZones, setSearchClosedZones] = useState(() => new Set()); // 搜尋時預設全部展開，只記使用者收起的
+            const [searchClosedZones, setSearchClosedZones] = useState(() => new Set()); // 搜尋、只看有問題時預設全部展開，只記使用者收起的
             const [zoomedImage, setZoomedImage] = useState(null);
             const [notice, setNotice] = useState(null);
             const tell = (text) => setNotice({ text });
@@ -1694,11 +1777,15 @@
                 const key = itemKey(zone, item);
                 if (!inScope(key)) return Boolean(searchQuery) && countFilter === 'all';
                 if (countFilter === 'all' || touchedKeys.has(key)) return true;
+                if (countFilter === 'issue' && isErrorZone(zone)) return true;
                 return countState(key) === (countFilter === 'todo' ? '' : 'issue');
             };
+            const onlyIssues = counting && countFilter === 'issue';
+            const passesZone = (zone) => !counting || countFilter === 'all' || (onlyIssues && isErrorZone(zone)) || zone.items.some(item => passesCount(zone, item));
             const changeCountFilter = (filter) => {
                 setCountFilter(filter);
                 setTouchedKeys(new Set());
+                setSearchClosedZones(new Set());
             };
             const enterCounting = () => {
                 changeCountFilter('all');
@@ -1820,14 +1907,28 @@
                 // 只有區域名稱符合時，顯示該區域的全部項目
                 const base = items.length ? items : zone.items;
                 return { zone, base, items: base.filter(item => passesCount(zone, item)) };
-            }).filter(({ items }) => !counting || items.length > 0);
-            const countLabel = (zone) => { const { done, total } = sumUp([zone]); return `${done} / ${total} 已盤`; };
-            const emptyText = counting && countFilter !== 'all' ? (countFilter === 'todo' ? '這裡都盤完了。' : '目前沒有回報問題。') : null;
-            const markerClass = (zone) => {
-                if (!counting) return '';
-                const { done, total } = sumUp([zone]);
-                return total === 0 ? 'count-out' : done === total ? 'count-done' : '';
+            }).filter(({ zone, items }) => !counting || items.length > 0 || (countFilter !== 'todo' && isErrorZone(zone)));
+            // 只看有問題時，面板直接把項目列在區域下面
+            const panelZones = searchResults.filter(({ zone }) => passesZone(zone)).map(({ zone, nameMatched, items }) =>
+                ({ zone, nameMatched, items: (onlyIssues && !searchQuery ? zone.items : items).filter(item => passesCount(zone, item)) }));
+            const zoneState = (zone) => {
+                if (isErrorZone(zone)) return 'error';
+                if (!counting) return undefined;
+                const sum = sumUp([zone]);
+                return sum.total ? countStateOf(sum) : undefined;
             };
+            const renderCountTags = (zone) => {
+                const { done, total, issue } = sumUp([zone]);
+                return <>
+                    <span className="tag">{total ? `${done} / ${total} 已盤` : '沒有要盤的項目'}</span>
+                    {issue > 0 && <span className="tag tag-issue">{issue} 項有問題</span>}
+                </>;
+            };
+            const emptyText = counting && countFilter !== 'all' ? (countFilter === 'todo' ? '這裡都盤完了。' : '這裡目前沒有回報問題。') : null;
+            const isMarked = (zone) => !['todo', undefined].includes(zoneState(zone));
+            const markerClass = (zone) => isMarked(zone) ? 'marked' : counting && sumUp([zone]).total === 0 ? 'count-out' : '';
+            const markerFace = (zone) => ({ 'done-issue': <Check strokeWidth="4.5" />, clear: <Check strokeWidth="4.5" />, error: <X strokeWidth="4.5" /> })[zoneState(zone)] ?? zoneNumber(zone);
+            const shownSize = (zone) => isMarked(zone) ? `max(var(--mark-min), ${markerSize * 1.25}px)` : `${markerSize}px`;
             const countButton = <button className="control primary-action" onClick={openStocktake}><ClipboardCheck size={16} /> {stocktake ? '繼續盤點' : '開始盤點'}</button>;
             const renderCountResult = () => {
                 const issues = countRows().filter(({ key }) => countState(key) === 'issue');
@@ -1859,10 +1960,11 @@
                 );
             };
 
-            const isZoneOpen = (id) => searchQuery ? !searchClosedZones.has(id) : openZones.has(id);
+            const autoOpen = Boolean(searchQuery) || onlyIssues;
+            const isZoneOpen = (id) => autoOpen ? !searchClosedZones.has(id) : openZones.has(id);
             const toggleZone = (id, branch) => {
                 const closing = isZoneOpen(id);
-                (searchQuery ? setSearchClosedZones : setOpenZones)(prev => {
+                (autoOpen ? setSearchClosedZones : setOpenZones)(prev => {
                     const next = new Set(prev);
                     if (!next.delete(id)) next.add(id);
                     return next;
@@ -1876,7 +1978,7 @@
             const foldState = shownBranches.length === 0 ? null : openCount === shownBranches.length ? 'open' : openCount === 0 ? 'closed' : null;
             const setAllZonesOpen = (open) => {
                 const ids = shownBranches.map(({ zone }) => zone.id);
-                if (searchQuery) setSearchClosedZones(new Set(open ? [] : ids));
+                if (autoOpen) setSearchClosedZones(new Set(open ? [] : ids));
                 else setOpenZones(new Set(open ? ids : []));
                 if (!open) treeRef.current.scrollTo({ top: 0, behavior: SCROLL_BEHAVIOR });
             };
@@ -1971,15 +2073,16 @@
                 const countOf = (status) => zone.items.filter(item => item.status === status).length;
                 const bodyId = `branch-${index}`;
                 return (
-                    <section key={JSON.stringify(zone.id)} className={`zone-branch ${open ? 'open' : ''}`}>
+                    <section key={JSON.stringify(zone.id)} className={`zone-branch ${open ? 'open' : ''}`} data-zone-state={zoneState(zone)}>
                         <h2 className="branch-title">
                             <button className="branch-head" aria-expanded={open} aria-controls={open ? bodyId : undefined}
                                 onClick={(e) => toggleZone(zone.id, e.currentTarget.closest('.zone-branch'))}>
                                 <ZoneNumber zone={zone} number={zoneNumber(zone)} />
-                                <span className="branch-name">{zone.name}</span>
-                                <span className="flex flex-wrap justify-end gap-1">
-                                    {['warning', 'maintenance'].map(status => countOf(status) > 0 && <StatusBadge key={status} status={status} count={countOf(status)} />)}
-                                    <span className="tag">{counting ? countLabel(zone) : `${base.length < zone.items.length ? `${base.length} / ${zone.items.length}` : zone.items.length} 項`}</span>
+                                <span className="branch-name">{zone.name}{counting && <span className="count-tags">{renderCountTags(zone)}</span>}</span>
+                                <span className="flex flex-wrap items-center justify-end gap-1">
+                                    {!counting && <>{['warning', 'maintenance'].map(status => countOf(status) > 0 && <StatusBadge key={status} status={status} count={countOf(status)} />)}
+                                    <span className="tag">{base.length < zone.items.length ? `${base.length} / ${zone.items.length}` : zone.items.length} 項</span></>}
+                                    <StateBadge state={zoneState(zone)} />
                                 </span>
                                 <span className="branch-toggle"><ChevronDown size={20} /></span>
                             </button>
@@ -2164,10 +2267,13 @@
                     <Presence>{counting && (
                         <div className="fold shrink-0"><div><section className="count-bar" aria-label="盤點進度">
                             <div className="count-now">
-                                <span className="tag">{STOCKTAKE_TYPE[stocktake.type]}</span>
-                                <span><b>{countSum.done}</b> / {countSum.total} 已盤</span>
-                                {countSum.issue > 0 && <span className="bad">{countSum.issue} 有問題</span>}
+                                <span className="count-stat">{STOCKTAKE_TYPE[stocktake.type]} <b>{countSum.total}</b></span>
+                                <span className="count-stat good">已盤 <b>{countSum.done}</b></span>
+                                <span className="count-stat">未盤 <b>{countSum.total - countSum.done}</b></span>
+                                <span className={`count-stat ${countSum.issue > 0 ? 'bad' : ''}`}>有問題 <b>{countSum.issue}</b></span>
+                                {countSum.total > 0 && countSum.done === countSum.total && <StateBadge state={countStateOf(countSum)} />}
                             </div>
+                            <span className="count-filter" aria-hidden="true">只顯示</span>
                             <Segment label="篩選盤點狀態" value={countFilter} onChange={changeCountFilter} options={[
                                 { value: 'all', text: '全部', icon: ListTree },
                                 { value: 'todo', text: '未盤', icon: ClipboardCheck },
@@ -2231,7 +2337,7 @@
                                             draggable="false" onError={() => setFailedMapImage(mapImage)} />
                                     )}
 
-                                    {inventoryData.map((zone) => (
+                                    {inventoryData.filter(zone => isEditing || zone.id === activeZone?.id || passesZone(zone)).map((zone) => (
                                         <button
                                             type="button"
                                             aria-label={zone.name}
@@ -2240,6 +2346,7 @@
                                             onMouseDown={(e) => handleMarkerMouseDown(e, zone.id)}
                                             onTouchStart={(e) => handleMarkerTouchStart(e, zone.id)}
                                             onClick={() => openZone(zone.id)}
+                                            data-zone-state={zoneState(zone)}
                                             className={`map-marker ${markerClass(zone)} absolute transform -translate-x-1/2 -translate-y-1/2 z-10 ${activeZone?.id === zone.id ? 'z-20' : ''} ${isEditing ? 'cursor-move' : 'cursor-pointer'}`}
                                             style={{
                                                 top: zone.coordinates.top,
@@ -2248,9 +2355,9 @@
                                         >
                                             <span style={{ transform: 'scale(var(--map-scale-inverse, 1))' }}
                                                 className="relative grid min-h-[44px] min-w-[44px] place-items-center">
-                                                <span className="relative block" style={{ width: markerSize, height: markerSize, fontSize: markerSize * 0.5 }}>
+                                                <span className="relative block" style={{ width: shownSize(zone), height: shownSize(zone), fontSize: `calc(${shownSize(zone)} * .5)` }}>
                                                     {!isEditing && <span className={`pointer-events-none absolute inset-0 rounded-full animate-ping-small ${zone.color}`} />}
-                                                    <ZoneNumber zone={zone} number={zoneNumber(zone)} />
+                                                    <ZoneNumber zone={zone} number={markerFace(zone)} />
                                                 </span>
                                                 {(!isEditing || activeZone?.id === zone.id) && <span className="map-label">{zone.name}</span>}
                                             </span>
@@ -2280,7 +2387,7 @@
                                     ) : (
                                         <div className="min-w-0 px-2">
                                             <h2 className="text-lg">{searchQuery ? '搜尋結果' : '區域清單'}</h2>
-                                            <p aria-live="polite" className="text-xs">{searchQuery ? `找到 ${resultCount} 筆結果` : `共 ${inventoryData.length} 個區域`}</p>
+                                            <p aria-live="polite" className="text-xs">{searchQuery ? `找到 ${resultCount} 筆結果` : counting && countFilter !== 'all' ? `顯示 ${panelZones.length} / ${inventoryData.length} 個區域` : `共 ${inventoryData.length} 個區域`}</p>
                                         </div>
                                     )}
                                     {!activeZone && !searchQuery && !counting && !isEditing && totalItems > 0 && <span className="ml-auto">{countButton}</span>}
@@ -2290,7 +2397,7 @@
                                     <div className="flex items-center justify-between gap-2 px-2 pb-1.5">
                                         <div className="min-w-0">
                                             <h2 className="truncate text-lg" title={activeZone.name}>{activeZone.name}</h2>
-                                            <p className="text-xs">{counting ? countLabel(activeZone) : `${activeZone.items.length} 項財產`}</p>
+                                            <p className="count-tags">{counting ? renderCountTags(activeZone) : <span className="text-xs">{activeZone.items.length} 項財產</span>}<StateBadge state={zoneState(activeZone)} /></p>
                                         </div>
                                         {!isEditing && <button onClick={() => openAddMode(activeZone.id)} className="control primary-action shrink-0"><Plus size={16} /> 新增項目</button>}
                                     </div>
@@ -2314,26 +2421,28 @@
                                         <button onClick={handleDeleteZone} className="control danger-action w-full"><Trash2 size={14} /> 刪除此區域</button>
                                     </div></div></div>
                                 )}</Presence>
-                                {(activeZone ? panelItems.length > 0 : searchResults.some(({ items }) => items.length > 0)) && <div className="panel-tools">{itemViewSwitch}</div>}
+                                {(activeZone ? panelItems.length > 0 : panelZones.some(({ items }) => items.length > 0)) && <div className="panel-tools">{itemViewSwitch}</div>}
                                 {activeZone ? (
                                     panelItems.length > 0
                                         ? <div className="detail-wrap">{renderItems(activeZone, panelItems)}</div>
                                         : renderEmpty(emptyText ?? (counting && activeZone.items.length > 0 ? '這個區域沒有抽到項目。' : '此區域尚無項目。'))
-                                ) : searchResults.length > 0 ? (
+                                ) : panelZones.length > 0 ? (
                                     <div className={itemView === 'detail' ? 'panel-list' : 'gallery'}>
-                                        {searchResults.map(({ zone, nameMatched, items }) => <React.Fragment key={JSON.stringify(zone.id)}>
-                                            {nameMatched && <button type="button" onClick={() => openZone(zone.id)} className="zone-row">
+                                        {panelZones.map(({ zone, nameMatched, items }) => <React.Fragment key={JSON.stringify(zone.id)}>
+                                            {nameMatched && <button type="button" onClick={() => openZone(zone.id)} className="zone-row" data-zone-state={zoneState(zone)}>
                                                 <ZoneNumber zone={zone} number={zoneNumber(zone)} />
                                                 <span className="min-w-0 flex-1 break-words">
                                                     <span className="block">{zone.name}</span>
+                                                    {counting && <span className="count-tags">{renderCountTags(zone)}</span>}
                                                     {zoneDescription(zone) && <span className="block text-sm">{zoneDescription(zone)}</span>}
                                                 </span>
-                                                <span className="tag shrink-0">{counting ? countLabel(zone) : `${zone.items.length} 項`}</span>
+                                                {!counting && <span className="tag shrink-0">{zone.items.length} 項</span>}
+                                                <StateBadge state={zoneState(zone)} />
                                             </button>}
-                                            {items.filter(item => passesCount(zone, item)).map(item => (itemView === 'detail' ? renderDetail : renderGalleryCard)(zone, item, true))}
+                                            {items.map(item => (itemView === 'detail' ? renderDetail : renderGalleryCard)(zone, item, true))}
                                         </React.Fragment>)}
                                     </div>
-                                ) : renderEmpty(searchQuery ? NO_RESULT : '尚無區域。可匯入資料，或在編輯地圖時新增區域。')}
+                                ) : renderEmpty(emptyText ?? (searchQuery ? NO_RESULT : '尚無區域。可匯入資料，或在編輯地圖時新增區域。'))}
                             </div>
                         </aside>}</Presence>
                     </div>
