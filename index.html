@@ -35,6 +35,8 @@
             --grey: #a9a9b0;
             --num: "Barlow Condensed", "Noto Sans TC", sans-serif;
             --ease: cubic-bezier(.4, 0, .2, 1);
+            /* 彈出與收起共用：緩緩起步、緩緩停下。時間要和 MOTION_MS 一致 */
+            --soft: 320ms cubic-bezier(.45, 0, .1, 1) both;
             --nav-space: 0px;
         }
         body {
@@ -63,7 +65,8 @@
         }
         .halftone { background: radial-gradient(circle, #202024 1.2px, transparent 1.5px) 0 0 / 8px 8px, var(--bg); }
 
-        /* ---------- 按鈕 ---------- */
+        /* ---------- 按鈕 ----------
+           hover 樣式只給滑鼠：觸控後會殘留在最後點過的按鈕上，看起來像已選取 */
         .control {
             display: inline-flex;
             align-items: center;
@@ -81,19 +84,42 @@
             transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .1s var(--ease);
         }
         .control svg { flex: none; }
-        .control:hover { background: #ffffff1f; }
+        @media (hover: hover) { .control:hover { background: #ffffff1f; } }
         .control:active { transform: scale(.95); }
         .icon-only { padding: 0; width: 44px; }
         .primary-action { background: var(--lime); color: var(--bg); }
-        .primary-action:hover { background: #fff; }
+        @media (hover: hover) { .primary-action:hover { background: #fff; } }
         .soft-action { background: var(--cap); border-color: var(--edge); color: var(--text); }
-        .soft-action:hover { background: var(--lime); border-color: var(--lime); color: var(--bg); }
+        @media (hover: hover) { .soft-action:hover { background: var(--lime); border-color: var(--lime); color: var(--bg); } }
         .danger-action { border-color: var(--alarm); color: #ff8f8f; }
-        .danger-action:hover { background: var(--alarm); color: var(--bg); }
-        .segment { display: inline-flex; gap: 2px; padding: 4px; border-radius: 99px; background: var(--cap); }
-        .segment .control { flex: 1; color: var(--grey); }
-        .segment .control:hover { color: var(--text); background: none; }
-        .segment .control[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+        @media (hover: hover) { .danger-action:hover { background: var(--alarm); color: var(--bg); } }
+
+        .segment {
+            display: inline-grid;
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            padding: 4px;
+            border-radius: 99px;
+            background: var(--cap);
+            touch-action: pan-y;
+        }
+        .segment-thumb {
+            grid-area: 1 / 1;
+            border-radius: 99px;
+            background: var(--lime);
+            box-shadow: 0 2px 8px #0000008c;
+            transform: translateX(calc(var(--thumb) * 100%));
+            transition: transform .35s cubic-bezier(.32, .72, 0, 1), scale .2s var(--ease);
+        }
+        .segment .control { position: relative; grid-row: 1; color: var(--grey); transition: color .2s var(--ease); }
+        .segment .control:active { transform: none; }
+        .segment .control.on { color: var(--bg); }
+        @media (hover: hover) { .segment .control:not(.on):hover { background: none; color: var(--text); } }
+        @media (hover: hover) { .segment .control.on:hover { background: none; } }
+        .segment:active .segment-thumb { scale: .94; }
+        .dragging, .dragging .control { cursor: grabbing; }
+        .dragging .segment-thumb { transition: scale .2s var(--ease); }
+        .fold-tools { padding: 2px; }
 
         /* ---------- 頂部列 ---------- */
         .toolbar {
@@ -123,6 +149,7 @@
             border-radius: 99px;
             background: var(--bg);
         }
+        .listing .toolbar-search { grid-column: 1; }
         .toolbar-search:focus-within { border-color: var(--lime); }
         .toolbar-search input { outline: none !important; }
         .toolbar-search input::placeholder { color: var(--grey); opacity: 1; }
@@ -135,7 +162,6 @@
             background: var(--panel);
             padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
         }
-        .mode-switch .control[aria-pressed="true"] { background: var(--lime); }
         .tool-menu { position: relative; grid-column: 2; grid-row: 1; }
         .tool-menu summary { cursor: pointer; list-style: none; }
         .tool-menu summary::-webkit-details-marker { display: none; }
@@ -149,9 +175,14 @@
             color: var(--bg);
             border-radius: 22px;
             box-shadow: 0 10px 30px #000000b3;
+            transform-origin: top right;
+            animation: menu-in var(--soft);
         }
+        .tool-menu[data-phase="leaving"] .tool-popover { animation: menu-out var(--soft); pointer-events: none; }
+        @keyframes menu-in { from { opacity: 0; transform: translateY(-10px) scale(.86); } }
+        @keyframes menu-out { to { opacity: 0; transform: translateY(-10px) scale(.86); } }
         .tool-popover .control { width: 100%; justify-content: flex-start; }
-        .tool-popover .control:hover { background: var(--lime); }
+        @media (hover: hover) { .tool-popover .control:hover { background: var(--lime); } }
         .tool-popover .control:focus-visible { outline-color: var(--bg); outline-offset: -3px; }
 
         /* ---------- 大地圖 ---------- */
@@ -230,9 +261,13 @@
             border-image: repeating-linear-gradient(-55deg, var(--bg) 0 9px, var(--hot) 9px 18px) 0 0 8;
         }
         .map-edit-tools .control { background: var(--bg); color: var(--text); }
-        .map-edit-tools .control:hover { background: #fff; color: var(--bg); }
+        @media (hover: hover) { .map-edit-tools .control:hover { background: #fff; color: var(--bg); } }
 
         .inventory-panel { flex: 0 1 56%; min-height: 0; background: var(--panel); border-radius: 24px 24px 0 0; }
+        .inventory-panel[data-phase="entering"] { animation: panel-up-in var(--soft); }
+        .inventory-panel[data-phase="leaving"] { animation: panel-up-out var(--soft); }
+        @keyframes panel-up-in { from { flex-basis: 0; } }
+        @keyframes panel-up-out { to { flex-basis: 0; } }
         .panel-header { flex: none; padding: .75rem .75rem .5rem; }
         .panel-scroll { overscroll-behavior: contain; }
         .panel-list { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
@@ -249,7 +284,7 @@
             text-align: left;
             transition: background-color .15s var(--ease), color .15s var(--ease);
         }
-        .zone-row:hover { background: var(--text); color: var(--bg); }
+        @media (hover: hover) { .zone-row:hover { background: var(--text); color: var(--bg); } }
 
         /* ---------- 樹狀清單 ---------- */
         .tree-view { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -278,7 +313,7 @@
             text-align: left;
             transition: background-color .15s var(--ease), color .15s var(--ease);
         }
-        .branch-head:hover { background: #3d3d43; }
+        @media (hover: hover) { .branch-head:hover { background: #3d3d43; } }
         .open .branch-head { background: var(--lime); color: var(--bg); box-shadow: 0 0 0 6px var(--panel); }
         .branch-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 1.0625rem; font-weight: 900; }
         .branch-toggle {
@@ -293,8 +328,16 @@
             transition: transform .2s var(--ease);
         }
         .open .branch-toggle { transform: rotate(180deg); }
-        .branch-body { padding: 1rem .625rem .75rem; animation: branch-in .2s var(--ease); }
-        @keyframes branch-in { from { opacity: 0; transform: translateY(-6px); } }
+        .branch-body { padding: 1rem .625rem .75rem; }
+        /* 高度從 0 緩緩展開，收起時反向 */
+        .fold { display: grid; grid-template-rows: 1fr; }
+        .fold > * { min-width: 0; min-height: 0; }
+        .fold[data-phase] > * { overflow: hidden; }
+        .fold[data-phase="entering"] { animation: fold-in var(--soft); }
+        .fold[data-phase="leaving"] { animation: fold-out var(--soft); }
+        [data-waiting], [data-waiting]::backdrop, .zoom-layer[data-waiting] > div { animation-play-state: paused !important; }
+        @keyframes fold-in { from { grid-template-rows: 0fr; opacity: 0; } }
+        @keyframes fold-out { to { grid-template-rows: 0fr; opacity: 0; } }
         .branch-items { margin-top: .75rem; container-type: inline-size; }
 
         /* ---------- 財產項目 ---------- */
@@ -337,8 +380,8 @@
         .extra-photos { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .375rem; }
         .extra-photos .photo { width: 44px; height: 44px; border-radius: 12px; }
         .detail-actions { grid-area: actions; display: flex; flex-direction: column; margin: -.25rem -.25rem 0 0; color: var(--grey); }
-        .detail-actions .control:hover { color: var(--bg); background: var(--lime); }
-        .detail-actions .remove:hover { background: var(--alarm); }
+        @media (hover: hover) { .detail-actions .control:hover { color: var(--bg); background: var(--lime); } }
+        @media (hover: hover) { .detail-actions .remove:hover { background: var(--alarm); } }
         .tag {
             display: inline-flex;
             align-items: center;
@@ -384,7 +427,7 @@
         .gallery-info .item-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
         .gallery-info .facts { margin-top: auto; padding-top: .375rem; }
         .gallery-edit { position: absolute; top: .375rem; right: .375rem; background: #0a0a0bd9; }
-        .gallery-edit:hover { background: var(--lime); color: var(--bg); }
+        @media (hover: hover) { .gallery-edit:hover { background: var(--lime); color: var(--bg); } }
         @media (hover: hover) { .gallery-card:hover { box-shadow: 0 0 0 2px var(--lime); } }
         .empty { padding: 1.75rem 1rem; text-align: center; color: var(--grey); font-size: .875rem; }
         .empty > svg { margin: 0 auto .5rem; }
@@ -404,7 +447,26 @@
             color: var(--text);
         }
         .sheet::backdrop { background: #000000b8; }
-        .sheet[open] { animation: branch-in .2s var(--ease); }
+        .sheet[data-phase="entering"] { animation: pop-in var(--soft); }
+        .sheet[data-phase="leaving"] { animation: pop-out var(--soft); }
+        .sheet[data-phase="entering"]::backdrop { animation: fade-in 320ms cubic-bezier(.45, 0, .1, 1) both; }
+        .sheet[data-phase="leaving"]::backdrop { animation: fade-out 320ms cubic-bezier(.45, 0, .1, 1) both; }
+        @keyframes pop-in { from { opacity: 0; transform: translateY(16px) scale(.92); } }
+        @keyframes pop-out { to { opacity: 0; transform: translateY(16px) scale(.92); } }
+        @keyframes rise-in { from { transform: translateY(100%); } }
+        @keyframes rise-out { to { transform: translateY(100%); } }
+        @keyframes fade-in { from { opacity: 0; } }
+        @keyframes fade-out { to { opacity: 0; } }
+        .notice { width: min(24rem, calc(100vw - 2rem)); }
+        .notice p { padding: 1.5rem 1.25rem 1.25rem; font-weight: 700; line-height: 1.6; text-align: center; overflow-wrap: anywhere; }
+        .notice-actions { display: flex; gap: .5rem; padding: 0 1rem 1rem; }
+        .notice-actions .control { flex: 1; }
+        .zoom-layer[data-phase="entering"] { animation: fade-in var(--soft); }
+        .zoom-layer[data-phase="leaving"] { animation: fade-out var(--soft); }
+        .zoom-layer[data-phase="entering"] > div { animation: pop-in var(--soft); }
+        .zoom-layer[data-phase="leaving"] > div { animation: pop-out var(--soft); }
+        .map-float[data-phase="entering"] { animation: pop-in var(--soft); }
+        .map-float[data-phase="leaving"] { animation: pop-out var(--soft); }
         .sheet-head {
             position: sticky;
             top: 0;
@@ -441,7 +503,10 @@
         /* ---------- 版面：手機直式用底部切換列，較寬時切換鈕併入頂部 ---------- */
         @media (max-width: 599px), (max-width: 767px) and (orientation: portrait) {
             :root { --nav-space: calc(60px + env(safe-area-inset-bottom)); }
-            .sheet { width: 100%; margin: auto 0 0; border-width: 2px 0 0; border-radius: 28px 28px 0 0; }
+            .sheet:not(.notice) { width: 100%; margin: auto 0 0; border-width: 2px 0 0; border-radius: 28px 28px 0 0; }
+            .sheet:not(.notice)[data-phase="entering"] { animation-name: rise-in; }
+            .sheet:not(.notice)[data-phase="leaving"] { animation-name: rise-out; }
+            .tree-tools .segment { flex: 1; }
             .sheet-body { padding-inline: 1rem; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
         }
         @media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
@@ -450,12 +515,20 @@
                 gap: .75rem;
                 padding: calc(.625rem + env(safe-area-inset-top)) clamp(.75rem, 2vw, 1.5rem) .625rem;
             }
-            .toolbar-search { grid-column: 3; grid-row: 1; justify-self: end; width: 100%; max-width: 30rem; }
-            .tool-menu { grid-column: 4; }
+            .toolbar .toolbar-search { grid-column: 3; grid-row: 1; justify-self: end; width: 100%; max-width: 30rem; }
+            .toolbar.listing { grid-template-columns: minmax(0, auto) auto minmax(8rem, 1fr) auto auto; }
+            .fold-tools { grid-column: 4; grid-row: 1; }
+            .tool-menu { grid-column: -2; }
             .mode-switch { position: static; grid-column: 2; grid-row: 1; padding: 4px; border-radius: 99px; background: var(--cap); }
         }
-        @media (min-width: 768px) {
+        @media (min-width: 600px) and (max-width: 899px) {
+            .listing .tool-menu .control:not(.tool-popover *) { padding: 0; }
+            .listing .tool-text { display: none; }
+        }
+        @media (min-width: 900px) {
             .brand { font-size: 1.5rem; }
+        }
+        @media (min-width: 768px) {
             .tree-inner { padding: 1.5rem 1.5rem 3rem; }
             .summary { flex: 1 1 24rem; }
             .summary-line b { font-size: 5rem; }
@@ -468,13 +541,17 @@
         }
         @media (min-width: 600px) and (orientation: landscape) {
             .workspace { flex-direction: row; }
-            .inventory-panel { flex: 0 0 clamp(18rem, 32vw, 28rem); border-radius: 0; }
+            .inventory-panel { --panel-width: clamp(18rem, 32vw, 28rem); flex: 0 0 var(--panel-width); border-radius: 0; }
+            .inventory-panel[data-phase="entering"] { animation-name: panel-side-in; }
+            .inventory-panel[data-phase="leaving"] { animation-name: panel-side-out; }
+            @keyframes panel-side-in { from { margin-right: calc(-1 * var(--panel-width)); } }
+            @keyframes panel-side-out { to { margin-right: calc(-1 * var(--panel-width)); } }
         }
         /* 手機橫式：高度很小，壓縮標題列 */
         @media (max-height: 500px) and (orientation: landscape) {
             .toolbar { padding-block: .25rem; }
             .brand { font-size: 1.125rem; }
-            .segment .control { padding-inline: .75rem; }
+            .segment .control:not(.icon-only) { padding-inline: .75rem; }
             .tree-inner { padding-top: .75rem; }
             .summary-line b { font-size: 2.5rem; }
             .meter { height: 8px; margin-top: .375rem; }
@@ -556,11 +633,13 @@
             ZoomIn: (props) => <IconBase d={["M12 5v14", "M5 12h14"]} {...props} />,
             ZoomOut: (props) => <IconBase d={["M5 12h14"]} {...props} />,
             ChevronDown: (props) => <IconBase d="m6 9 6 6 6-6" {...props} />,
+            ExpandAll: (props) => <IconBase d={["M15 9l6-6", "M21 8V3h-5", "M15 15l6 6", "M21 16v5h-5", "M9 15l-6 6", "M3 16v5h5", "M9 9 3 3", "M3 8V3h5"]} {...props} />,
+            CollapseAll: (props) => <IconBase d={["M21 3l-6 6", "M15 4v5h5", "M21 21l-6-6", "M15 20v-5h5", "M3 21l6-6", "M9 20v-5H4", "M3 3l6 6", "M9 4v5H4"]} {...props} />,
             MapIcon: (props) => <IconBase d={["M9 4 3 6.5v14L9 18l6 2.5 6-2.5V4l-6 2.5L9 4z", "M9 4v14", "M15 6.5v14"]} {...props} />,
             ListTree: (props) => <IconBase d={["M8 5h13", "M13 12h8", "M13 19h8", "M3 5v12a2 2 0 0 0 2 2h4", "M3 12h6"]} {...props} />,
             Grid: (props) => <IconBase d={["M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h6v6h-6z"]} {...props} />,
         };
-        const { MapPin, X, Package, Search, AlertCircle, CheckCircle, Upload, Edit3, Save, Plus, ImageIcon, Trash2, Pencil, Download, FileJson, Menu, ZoomIn, ZoomOut, ChevronDown, MapIcon, ListTree, Grid } = Icons;
+        const { MapPin, X, Package, Search, AlertCircle, CheckCircle, Upload, Edit3, Save, Plus, ImageIcon, Trash2, Pencil, Download, FileJson, Menu, ZoomIn, ZoomOut, ChevronDown, ExpandAll, CollapseAll, MapIcon, ListTree, Grid } = Icons;
 
         const INITIAL_DATA = [
             {
@@ -583,6 +662,10 @@
             const IconComp = STATUS[key].icon;
             return <span className={`tag tag-${key}`}><IconComp size={12} /> {STATUS[key].text}{count != null && ` ${count}`}</span>;
         };
+
+        const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const MOTION_MS = REDUCED_MOTION ? 0 : 320;
+        const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
 
         // 照片可能是數千像素的原圖，整批直接顯示會吃光手機記憶體；
         // 進入畫面時才逐張縮成小圖，原圖只在放大預覽時使用。
@@ -635,23 +718,109 @@
                     observer.disconnect();
                     makeThumb(src).then(result => { if (active) setLoaded({ src, url: result }); });
                 }, { rootMargin: '200px' });
-                observer.observe(ref.current);
-                return () => { active = false; observer.disconnect(); };
+                // 縮圖很吃效能，等展開動畫播完再開始，動畫才不會卡
+                const timer = setTimeout(() => observer.observe(ref.current), MOTION_MS + 80);
+                return () => { active = false; clearTimeout(timer); observer.disconnect(); };
             }, [src, exists, url]);
 
             if (url) return <img src={url} alt={alt} loading="lazy" decoding="async" onError={() => setFailedSrc(src)} />;
             return <span ref={ref} className="photo-empty">{exists ? null : <ImageIcon size={24} />}</span>;
         };
 
-        const Sheet = ({ label, onClose, children }) => {
+        // 相連的選項共用一顆滑塊：可以點，也可以按住拖過去。value 不在選項內時滑塊隱藏
+        const Segment = ({ as: Tag = 'div', label, className = '', options, value, onChange }) => {
+            const ref = useRef(null);
+            const drag = useRef(null);
+            const [dragIndex, setDragIndex] = useState(null);
+            const index = options.findIndex(option => option.value === value);
+            const shownIndex = dragIndex ?? index;
+            const setThumb = (position) => ref.current.style.setProperty('--thumb', position);
+
+            const handleDown = (e) => {
+                if (e.isPrimary && e.button === 0) drag.current = { startX: e.clientX, position: null };
+            };
+            const handleMove = (e) => {
+                const state = drag.current;
+                if (!state) return;
+                if (!e.buttons) { drag.current = null; return; }
+                if (state.position === null && Math.abs(e.clientX - state.startX) < 6) return;
+                const rect = ref.current.getBoundingClientRect();
+                const step = rect.width / options.length;
+                // 移動超過門檻才接管指標，否則一般點擊會失效
+                if (state.position === null) {
+                    ref.current.setPointerCapture(e.pointerId);
+                    state.origin = index >= 0 ? index : Math.floor((state.startX - rect.left) / step);
+                }
+                state.position = Math.max(0, Math.min(options.length - 1, state.origin + (e.clientX - state.startX) / step));
+                setThumb(state.position);
+                setDragIndex(Math.round(state.position));
+            };
+            const finishDrag = (commit) => {
+                const position = drag.current?.position ?? null;
+                drag.current = null;
+                if (position === null) return;
+                const target = commit ? Math.round(position) : index;
+                setDragIndex(null);
+                setThumb(Math.max(target, 0));
+                if (target !== index) onChange(options[target].value);
+            };
+
+            return (
+                <Tag ref={ref} role={Tag === 'div' ? 'group' : undefined} aria-label={label}
+                    className={`segment ${className} ${dragIndex !== null ? 'dragging' : ''}`} style={{ '--thumb': Math.max(index, 0) }}
+                    onPointerDown={handleDown} onPointerMove={handleMove} onPointerUp={() => finishDrag(true)} onPointerCancel={() => finishDrag(false)}>
+                    <span className="segment-thumb" hidden={shownIndex < 0} aria-hidden="true" />
+                    {options.map((option, i) => (
+                        <button key={option.value} className={`control ${option.iconOnly ? 'icon-only' : ''} ${shownIndex === i ? 'on' : ''}`} aria-pressed={index === i} style={{ gridColumn: i + 1 }}
+                            aria-label={option.iconOnly ? option.text : undefined} title={option.iconOnly ? option.text : undefined}
+                            onClick={() => onChange(option.value)}><option.icon size={option.iconOnly ? 20 : 17} />{!option.iconOnly && ` ${option.text}`}</button>
+                    ))}
+                </Tag>
+            );
+        };
+
+        // 子元素出現時標上 data-phase="entering"；消失時先留在畫面上播完收起動畫（"leaving"）再移除
+        const Presence = ({ children }) => {
+            const present = Boolean(children);
+            const [phase, setPhase] = useState(present ? 'idle' : 'gone');
+            const lastChild = useRef(null);
+            if (present && (phase === 'gone' || phase === 'leaving')) setPhase('waiting');
+            if (!present && phase !== 'gone' && phase !== 'leaving') setPhase('leaving');
+            useEffect(() => { if (present) lastChild.current = children; });
+            useEffect(() => {
+                if (phase === 'waiting') {
+                    // 內容多時第一格要排版很久，先停在起點等排好，動畫才不會被吃掉一半
+                    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setPhase('entering')); });
+                    return () => cancelAnimationFrame(frame);
+                }
+                if (phase !== 'entering' && phase !== 'leaving') return;
+                // 多留一點時間：畫面忙碌時動畫會晚幾格才開始
+                const timer = setTimeout(() => setPhase(phase === 'entering' ? 'idle' : 'gone'), MOTION_MS && MOTION_MS + 60);
+                return () => clearTimeout(timer);
+            }, [phase]);
+
+            const child = present ? children : phase === 'gone' ? null : lastChild.current;
+            if (!child) return null;
+            if (phase === 'leaving') return React.cloneElement(child, { 'data-phase': phase, inert: '' });
+            if (phase === 'waiting') return React.cloneElement(child, { 'data-phase': 'entering', 'data-waiting': '' });
+            return phase === 'entering' ? React.cloneElement(child, { 'data-phase': phase }) : child;
+        };
+
+        const Sheet = ({ label, className = '', onClose, children, ...rest }) => {
             const ref = useRef(null);
             useLayoutEffect(() => {
                 const dialog = ref.current;
                 dialog.showModal();
                 return () => dialog.close();
             }, []);
-            // 只聽 close：檔案選擇器取消時也會冒泡 cancel 事件，不能拿來當作關閉表單
-            return <dialog ref={ref} className="sheet" aria-label={label} onClose={onClose}>{children}</dialog>;
+            // Esc 會讓瀏覽器立刻關掉視窗，攔下來改走收起動畫。
+            // 檔案選擇器取消時也會冒泡 cancel，要排除，否則會誤關表單
+            const handleCancel = (e) => {
+                if (e.target !== e.currentTarget) return;
+                e.preventDefault();
+                onClose();
+            };
+            return <dialog ref={ref} className={`sheet ${className}`} aria-label={label} onCancel={handleCancel} onClose={onClose} {...rest}>{children}</dialog>;
         };
 
         const ZoneNumber = ({ zone, number }) => <span className={`zone-no relative ${zone.color || 'bg-slate-500'}`}><b>{number}</b></span>;
@@ -689,6 +858,9 @@
             const [openZones, setOpenZones] = useState(() => new Set());
             const [searchClosedZones, setSearchClosedZones] = useState(() => new Set()); // 搜尋時預設全部展開，只記使用者收起的
             const [zoomedImage, setZoomedImage] = useState(null);
+            const [notice, setNotice] = useState(null);
+            const tell = (text) => setNotice({ text });
+            const ask = (text, action, onConfirm) => setNotice({ text, action, onConfirm });
 
             const transformRef = useRef({ scale: 1, x: 0, y: 0 });
             const tickingRef = useRef(false);
@@ -717,7 +889,7 @@
             useEffect(() => {
                 const dismissTools = (event) => {
                     const tools = toolsRef.current;
-                    if (tools?.open && !tools.contains(event.target)) tools.open = false;
+                    if (tools?.open && !tools.contains(event.target)) closeTools();
                 };
                 document.addEventListener('pointerdown', dismissTools);
                 return () => document.removeEventListener('pointerdown', dismissTools);
@@ -730,8 +902,14 @@
                 setItemFormMode('closed');
             };
 
+            const closeTools = () => {
+                const tools = toolsRef.current;
+                if (!tools.open || tools.dataset.phase) return;
+                tools.dataset.phase = 'leaving';
+                setTimeout(() => { tools.open = false; delete tools.dataset.phase; }, MOTION_MS);
+            };
             const runTool = (action) => {
-                toolsRef.current.open = false;
+                closeTools();
                 toolsRef.current.querySelector('summary').focus();
                 action();
             };
@@ -957,7 +1135,7 @@
                         setMapImage(base64);
                         changeViewMode('map');
                         resetMapView();
-                    } catch(e) { alert('圖片讀取失敗'); }
+                    } catch(e) { tell('圖片讀取失敗'); }
                 }
             };
 
@@ -967,7 +1145,7 @@
                     try {
                         const base64 = await compressImage(file);
                         setFormData(prev => ({ ...prev, image: base64 }));
-                    } catch(e) { alert('圖片讀取失敗'); }
+                    } catch(e) { tell('圖片讀取失敗'); }
                 }
             };
 
@@ -1026,7 +1204,7 @@
                     try {
                         const base64 = await compressImage(file);
                         setFormData(prev => ({ ...prev, image: base64 }));
-                    } catch(e) { alert('圖片處理失敗'); }
+                    } catch(e) { tell('圖片處理失敗'); }
                 }
             };
 
@@ -1044,13 +1222,13 @@
                 setItemFormMode('edit');
             };
             const handleSaveItem = () => {
-                if (formData.id == null || !String(formData.id).trim() || !formData.name.trim()) { alert('請輸入財產編號與名稱'); return; }
+                if (formData.id == null || !String(formData.id).trim() || !formData.name.trim()) { tell('請輸入財產編號與名稱'); return; }
                 const targetZoneId = formData.zoneId;
                 const targetZone = inventoryData.find(zone => zone.id === targetZoneId);
-                if (!targetZone) { alert('請選擇區域'); return; }
+                if (!targetZone) { tell('請選擇區域'); return; }
                 if (targetZone.items.some(item => item.id === formData.id
                     && !(itemFormMode === 'edit' && originalZoneId === targetZoneId && originalItemId === item.id))) {
-                    alert('此區域已有相同的財產編號');
+                    tell('此區域已有相同的財產編號');
                     return;
                 }
                 const { zoneId, ...itemFields } = formData;
@@ -1080,14 +1258,13 @@
                 setOriginalItemId(null);
                 setOriginalZoneId(null);
             };
-            const handleDeleteItem = (itemId, targetZoneId) => {
-                if(!confirm('確定刪除？')) return;
-                setInventoryData(prevData => prevData.map(zone => {
+            const handleDeleteItem = (target, targetZoneId) => {
+                ask(`確定要刪除「${target.name.trim()}」嗎？`, '刪除', () => setInventoryData(prevData => prevData.map(zone => {
                     if (zone.id === targetZoneId) {
-                        return { ...zone, items: zone.items.filter(item => item.id !== itemId) };
+                        return { ...zone, items: zone.items.filter(item => item.id !== target.id) };
                     }
                     return zone;
-                }));
+                })));
             };
             const handleUpdateZone = (key, value) => {
                 if (!activeZone) return;
@@ -1101,9 +1278,10 @@
             };
             const handleDeleteZone = () => {
                 if (!activeZone) return;
-                if (!confirm(`確定要刪除區域 "${activeZone.name}" 嗎？`)) return;
-                setInventoryData(prev => prev.filter(z => z.id !== activeZone.id));
-                setActiveZoneId(null);
+                ask(`確定要刪除區域「${activeZone.name}」和裡面的 ${activeZone.items.length} 項財產嗎？`, '刪除', () => {
+                    setInventoryData(prev => prev.filter(z => z.id !== activeZone.id));
+                    setActiveZoneId(null);
+                });
             };
             const handleExportData = () => {
                 const exportObj = { title: appTitle, mapImage: mapImage, data: inventoryData, markerSize: markerSize };
@@ -1143,14 +1321,14 @@
                             if (typeof parsed.title === 'string' && parsed.title) setAppTitle(parsed.title);
                             if (Number.isFinite(parsed.markerSize) && parsed.markerSize > 0) setMarkerSize(parsed.markerSize);
                         }
-                        alert('匯入成功！');
+                        tell('匯入成功！');
                         setOpenZones(new Set());
                         releaseThumbs(zones);
                         resetInventoryView();
                         resetMapView();
-                    } catch (error) { alert('匯入失敗：請選擇有效的盤點 JSON 檔案。'); }
+                    } catch (error) { tell('匯入失敗：請選擇有效的盤點 JSON 檔案。'); }
                 };
-                reader.onerror = () => alert('匯入失敗：無法讀取檔案。');
+                reader.onerror = () => tell('匯入失敗：無法讀取檔案。');
                 event.target.value = '';
                 reader.readAsText(file);
             };
@@ -1192,7 +1370,6 @@
             const totalItems = inventoryData.reduce((sum, zone) => sum + zone.items.length, 0);
 
             const isZoneOpen = (id) => searchQuery ? !searchClosedZones.has(id) : openZones.has(id);
-            const allZonesOpen = searchResults.length > 0 && searchResults.every(({ zone }) => isZoneOpen(zone.id));
             const toggleZone = (id, branch) => {
                 const closing = isZoneOpen(id);
                 (searchQuery ? setSearchClosedZones : setOpenZones)(prev => {
@@ -1202,13 +1379,16 @@
                 });
                 // 從長清單中途收合時，把標題帶回畫面，避免跳到不相干的區域
                 if (closing) requestAnimationFrame(() => {
-                    if (branch.getBoundingClientRect().top < treeRef.current.getBoundingClientRect().top) branch.scrollIntoView({ block: 'start' });
+                    if (branch.getBoundingClientRect().top < treeRef.current.getBoundingClientRect().top) branch.scrollIntoView({ block: 'start', behavior: SCROLL_BEHAVIOR });
                 });
             };
-            const toggleAllZones = () => {
+            const openCount = searchResults.filter(({ zone }) => isZoneOpen(zone.id)).length;
+            const foldState = searchResults.length === 0 ? null : openCount === searchResults.length ? 'open' : openCount === 0 ? 'closed' : null;
+            const setAllZonesOpen = (open) => {
                 const ids = searchResults.map(({ zone }) => zone.id);
-                if (searchQuery) setSearchClosedZones(new Set(allZonesOpen ? ids : []));
-                else setOpenZones(new Set(allZonesOpen ? [] : ids));
+                if (searchQuery) setSearchClosedZones(new Set(open ? [] : ids));
+                else setOpenZones(new Set(open ? ids : []));
+                if (!open) treeRef.current.scrollTo({ top: 0, behavior: SCROLL_BEHAVIOR });
             };
             const changeViewMode = (mode) => {
                 setViewMode(mode);
@@ -1256,7 +1436,7 @@
                         )}
                         <div className="detail-actions">
                             <button aria-label={`編輯 ${item.name}`} onClick={() => openEditMode(item, zone.id)} className="control icon-only"><Pencil size={18} /></button>
-                            <button aria-label={`刪除 ${item.name}`} onClick={() => handleDeleteItem(item.id, zone.id)} className="control icon-only remove"><Trash2 size={18} /></button>
+                            <button aria-label={`刪除 ${item.name}`} onClick={() => handleDeleteItem(item, zone.id)} className="control icon-only remove"><Trash2 size={18} /></button>
                         </div>
                     </article>
                 );
@@ -1304,8 +1484,8 @@
                                 <span className="branch-toggle"><ChevronDown size={20} /></span>
                             </button>
                         </h2>
-                        {open && (
-                            <div className="branch-body" id={bodyId}>
+                        <Presence>{open && (
+                            <div className="fold" id={bodyId}><div><div className="branch-body">
                                 {zoneDescription(zone) && <p className="mb-2 break-words text-sm">{zoneDescription(zone)}</p>}
                                 <div className="flex flex-wrap gap-2">
                                     <button className="control primary-action" onClick={() => openAddMode(zone.id)}><Plus size={16} /> 新增項目</button>
@@ -1316,8 +1496,8 @@
                                         : itemView === 'detail' ? <div className="detail-list">{items.map(item => renderDetail(zone, item))}</div>
                                         : <div className="gallery">{items.map(item => renderGalleryCard(zone, item))}</div>}
                                 </div>
-                            </div>
-                        )}
+                            </div></div></div>
+                        )}</Presence>
                     </section>
                 );
             };
@@ -1387,18 +1567,29 @@
 
             return (
                 <div className="shell">
-                    {zoomedImage && (
-                        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 cursor-zoom-out" onClick={() => setZoomedImage(null)} onKeyDown={(e) => { if (e.key === 'Escape') setZoomedImage(null); }}>
+                    <Presence>{zoomedImage && (
+                        <div className="zoom-layer fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 cursor-zoom-out" onClick={() => setZoomedImage(null)} onKeyDown={(e) => { if (e.key === 'Escape') setZoomedImage(null); }}>
                             <div className="relative max-w-full max-h-full flex flex-col items-center justify-center">
                                 <img src={zoomedImage} className="zoom-image" alt="放大預覽"/>
                                 <p className="mt-3 text-sm">再次點擊以關閉</p>
                                 <button autoFocus aria-label="關閉圖片預覽" className="control icon-only soft-action absolute top-3 right-3"><X size={22} /></button>
                             </div>
                         </div>
-                    )}
-                    {itemFormMode !== 'closed' && renderItemForm()}
+                    )}</Presence>
+                    <Presence>{itemFormMode !== 'closed' && renderItemForm()}</Presence>
+                    <Presence>{notice && (
+                        <Sheet className="notice" label="系統訊息" onClose={() => setNotice(null)}>
+                            <p>{notice.text}</p>
+                            <div className="notice-actions">
+                                {notice.onConfirm ? <>
+                                    <button className="control soft-action" onClick={() => setNotice(null)}>取消</button>
+                                    <button className="control danger-action" onClick={() => { notice.onConfirm(); setNotice(null); }}>{notice.action}</button>
+                                </> : <button className="control primary-action" onClick={() => setNotice(null)}>確定</button>}
+                            </div>
+                        </Sheet>
+                    )}</Presence>
 
-                    <header className="toolbar">
+                    <header className={`toolbar ${viewMode === 'list' ? 'listing' : ''}`}>
                         <h1 className="brand justify-self-start">
                             {isEditingTitle ? (
                                 <span className="brand-face"><input autoFocus aria-label="系統名稱" className="w-full"
@@ -1410,10 +1601,10 @@
                                 </button>
                             )}
                         </h1>
-                        <nav className="mode-switch segment" aria-label="顯示模式">
-                            <button className="control" aria-pressed={viewMode === 'map'} onClick={() => changeViewMode('map')}><MapIcon size={18} /> 大地圖</button>
-                            <button className="control" aria-pressed={viewMode === 'list'} onClick={() => changeViewMode('list')}><ListTree size={18} /> 樹狀清單</button>
-                        </nav>
+                        <Segment as="nav" className="mode-switch" label="顯示模式" value={viewMode} onChange={changeViewMode} options={[
+                            { value: 'map', text: '大地圖', icon: MapIcon },
+                            { value: 'list', text: '樹狀清單', icon: ListTree },
+                        ]} />
                         <div className="toolbar-search">
                             <Search size={18} className="ml-4 shrink-0" aria-hidden="true" />
                             <input type="search" aria-label="搜尋區域、財產名稱或編號" placeholder="搜尋區域、財產名稱或編號"
@@ -1425,10 +1616,14 @@
                                 }} />
                             {searchTerm && <button className="control icon-only" onClick={resetInventoryView} aria-label="清除搜尋"><X size={18} /></button>}
                         </div>
+                        {viewMode === 'list' && <Segment className="fold-tools" label="展開或收起所有區域" value={foldState} onChange={(value) => setAllZonesOpen(value === 'open')} options={[
+                            { value: 'open', text: '全部展開', icon: ExpandAll, iconOnly: true },
+                            { value: 'closed', text: '全部收起', icon: CollapseAll, iconOnly: true },
+                        ]} />}
                         <details ref={toolsRef} className="tool-menu" onKeyDown={(event) => {
                             if (event.key === 'Escape' && toolsRef.current.open) runTool(() => {});
                         }}>
-                            <summary className="control soft-action"><Menu size={16} /> 工具</summary>
+                            <summary className="control soft-action" aria-label="工具" onClick={(e) => { if (toolsRef.current.open) { e.preventDefault(); closeTools(); } }}><Menu size={16} /> <span className="tool-text">工具</span></summary>
                             <div className="tool-popover">
                                 <button className="control" onClick={() => runTool(() => dataInputRef.current.click())}><FileJson size={16} /> 匯入</button>
                                 <button className="control" onClick={() => runTool(handleExportData)}><Download size={16} /> 匯出</button>
@@ -1456,11 +1651,10 @@
                                             style={{ flex: Math.max(zone.items.length, 1), '--hot-share': `${zone.items.filter(needsAttention).length / Math.max(zone.items.length, 1) * 100}%` }} />)}
                                     </div>}
                                 </div>
-                                {searchResults.length > 0 && <button className="control soft-action" onClick={toggleAllZones}>{allZonesOpen ? '全部收合' : '全部展開'}</button>}
-                                <div className="segment" role="group" aria-label="項目顯示方式">
-                                    <button className="control" aria-pressed={itemView === 'detail'} onClick={() => changeItemView('detail')}><Menu size={16} /> 詳細</button>
-                                    <button className="control" aria-pressed={itemView === 'gallery'} onClick={() => changeItemView('gallery')}><Grid size={16} /> 圖片</button>
-                                </div>
+                                <Segment label="項目顯示方式" value={itemView} onChange={changeItemView} options={[
+                                    { value: 'detail', text: '詳細', icon: Menu },
+                                    { value: 'gallery', text: '圖片', icon: Grid },
+                                ]} />
                             </div>
                             {searchResults.length > 0 ? searchResults.map(renderBranch)
                                 : <div className="zone-branch">{renderEmpty(searchQuery ? NO_RESULT : '尚無區域。可匯入資料，或在編輯地圖時新增區域。')}</div>}
@@ -1469,15 +1663,15 @@
 
                     <div className="workspace" hidden={viewMode !== 'map'}>
                         <section className="map-workspace flex flex-col" aria-label="廠區地圖">
-                            {isEditing && (
-                                <div className="map-edit-tools flex flex-wrap shrink-0 items-center gap-2 px-3 pt-3 pb-2">
+                            <Presence>{isEditing && (
+                                <div className="fold shrink-0"><div><div className="map-edit-tools flex flex-wrap shrink-0 items-center gap-2 px-3 pt-3 pb-2">
                                     <button onClick={() => setIsEditing(false)} className="control"><Save size={16} /> 完成編輯</button>
                                     <button onClick={handleAddZone} className="control"><Plus size={16} /> 新增區域</button>
                                     <label className="flex min-h-[44px] items-center gap-2 px-1 text-sm font-bold">
                                         標示大小 <input type="range" min="24" max="72" value={markerSize} onChange={(e) => setMarkerSize(Number(e.target.value))} className="w-20 sm:w-28 accent-[#0a0a0b]" />
                                     </label>
-                                </div>
-                            )}
+                                </div></div></div>
+                            )}</Presence>
                             <div
                                 ref={mapContainerRef}
                                 className="map-viewport halftone flex-1 min-h-0 relative overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing"
@@ -1523,11 +1717,11 @@
                                     ))}
                                 </div>
 
-                                {!isSidebarOpen && (
+                                <Presence>{!isSidebarOpen && (
                                     <div className="map-float left-3 ui-interactive" onMouseDown={(e) => e.stopPropagation()}>
                                         <button className="control" onClick={() => setIsSidebarOpen(true)}><Menu size={16} /> 區域清單</button>
                                     </div>
-                                )}
+                                )}</Presence>
                                 <div className="map-float right-3 ui-interactive" onMouseDown={(e) => e.stopPropagation()}>
                                     <button className="control icon-only" aria-label="放大地圖" onClick={() => zoomMap(1.25)}><ZoomIn size={20} /></button>
                                     <button className="control icon-only" aria-label="縮小地圖" onClick={() => zoomMap(.8)}><ZoomOut size={20} /></button>
@@ -1536,7 +1730,7 @@
                             </div>
                         </section>
 
-                        {isSidebarOpen && <aside id="inventory-panel" aria-label="區域清單"
+                        <Presence>{isSidebarOpen && <aside id="inventory-panel" aria-label="區域清單"
                             className="inventory-panel flex flex-col overflow-hidden">
                             <div className="panel-header">
                                 <div className="flex items-center justify-between gap-1">
@@ -1563,8 +1757,8 @@
 
                             <div ref={panelScrollRef} className="panel-scroll flex-1 overflow-y-auto p-3">
                                 {activeZone && zoneDescription(activeZone) && <p className="mb-2 break-words text-sm">{zoneDescription(activeZone)}</p>}
-                                {isEditing && activeZone && (
-                                    <div className="zone-form">
+                                <Presence>{isEditing && activeZone && (
+                                    <div className="fold"><div><div className="zone-form">
                                         <h3 className="flex items-center gap-2 text-sm"><Edit3 size={14}/> 編輯區域</h3>
                                         <label className="form-field">
                                             區域名稱
@@ -1576,8 +1770,8 @@
                                             ))}
                                         </div>
                                         <button onClick={handleDeleteZone} className="control danger-action w-full"><Trash2 size={14} /> 刪除此區域</button>
-                                    </div>
-                                )}
+                                    </div></div></div>
+                                )}</Presence>
                                 {activeZone ? (
                                     activeZone.items.length > 0
                                         ? <div className="detail-wrap"><div className="detail-list">{activeZone.items.map(item => renderDetail(activeZone, item))}</div></div>
@@ -1598,7 +1792,7 @@
                                     </div>
                                 ) : renderEmpty(searchQuery ? NO_RESULT : '尚無區域。可匯入資料，或在編輯地圖時新增區域。')}
                             </div>
-                        </aside>}
+                        </aside>}</Presence>
                     </div>
                 </div>
             );
