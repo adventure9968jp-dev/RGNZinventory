@@ -2,159 +2,68 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>廠區盤點系統</title>
     
     <!-- PWA 設定 -->
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="theme-color" content="#0a0a0b">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
     <script src="https://cdn.tailwindcss.com"></script>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
     <style>
-        body { 
-            font-family: "Microsoft JhengHei", sans-serif; 
+        /* 街頭風：全黑、膠囊、螢光綠、粗斜體。與「圖層顯示器」插件同一套配色 */
+        :root {
+            color-scheme: dark;
+            --lime: #c9ff1f;
+            --hot: #ff6a2b;
+            --alarm: #ff5a5a;
+            --bg: #0a0a0b;
+            --panel: #161618;
+            --cap: #1e1e21;
+            --cap-hi: #2c2c30;
+            --edge: #3c3c42;
+            --field: #66666e;
+            --text: #f4f4f2;
+            --grey: #a9a9b0;
+            --num: "Barlow Condensed", "Noto Sans TC", sans-serif;
+            --ease: cubic-bezier(.4, 0, .2, 1);
+            --nav-space: 0px;
+        }
+        body {
+            font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            font-weight: 500;
+            color: var(--text);
+            background: var(--bg);
             user-select: none;
+            -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior: none;
             overflow: hidden;
-
         }
-        input, select, textarea { font-size: 16px !important; }
-        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-            outline: 2px solid #2563eb;
-            outline-offset: 2px;
-        }
+        [hidden] { display: none !important; }
+        input, select, textarea { font-size: 16px !important; font-weight: 500; }
+        body h1, body h2, body h3 { font-weight: 700; }
+        :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
         .app-shell { height: 100%; height: 100dvh; }
-        :root {
-            --ink: #142a33;
-            --muted: #4c6370;
-            --line: #d7e3e5;
-            --accent: #116b60;
-            --accent-dark: #0c554d;
-            --canvas: #e4edef;
-        }
-        .toolbar {
-            position: relative;
-            z-index: 60;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: center;
-            gap: .375rem .75rem;
-            padding: .5rem clamp(.625rem, 2vw, 1.5rem);
-            border-bottom: 1px solid #2c4751;
-            background: var(--ink);
-            color: #f4faf9;
-        }
-        .brand-icon {
-            display: grid;
-            width: 2rem;
-            height: 2rem;
-            flex: none;
-            place-items: center;
-            border-radius: .625rem;
-            background: #b9f1d7;
-            color: #173e37;
-        }
-        .toolbar-search {
-            grid-column: 1 / -1;
-            display: flex;
-            align-items: center;
-            min-width: 0;
-            border: 1px solid #48606a;
-            border-radius: .625rem;
-            background: #233c47;
-            color: #f5fafb;
-        }
-        .toolbar-search input::placeholder { color: #bfccd1; }
-        .toolbar-search input::-webkit-search-cancel-button { display: none; }
-        .toolbar-search:focus-within { border-color: #b9f1d7; }
-        .toolbar button:focus-visible, .toolbar summary:focus-visible, .toolbar input:focus-visible {
-            outline: 2px solid #b9f1d7;
-            outline-offset: 2px;
-        }
-        .toolbar-search input:focus-visible { outline-offset: -2px; }
-        .toolbar-actions { display: flex; gap: .375rem; align-items: center; }
-        .toolbar-actions > button {
-            border: 1px solid #83c3ab;
-            background: #b9f1d7;
-            color: #133f37;
-        }
-        .toolbar-actions > button[aria-expanded="true"] { background: #244743; color: #e0fff2; }
-        .tool-menu { position: relative; }
-        .tool-menu summary { cursor: pointer; list-style: none; color: #f4faf9; border: 1px solid #48606a; }
-        .tool-menu summary::-webkit-details-marker { display: none; }
-        .tool-menu summary:hover, .tool-menu[open] summary { background: #2f4851; }
-        .tool-popover {
-            position: absolute;
-            z-index: 1;
-            inset-inline-end: 0;
-            inset-block-start: calc(100% + .5rem);
-            width: 11rem;
-            padding: .375rem;
-            background: white;
-            color: var(--ink);
-            border: 1px solid var(--line);
-            border-radius: .75rem;
-            box-shadow: 0 12px 30px #142a3333;
-        }
-        .tool-popover button { width: 100%; justify-content: flex-start; }
-        .tool-popover button:hover { background: #edf5f2; }
-        .tool-popover button:focus-visible { outline-color: var(--accent); }
-        .workspace {
+        .shell {
             display: flex;
             flex-direction: column;
-            flex: 1;
-            min-height: 0;
-            background: var(--canvas);
+            height: 100%;
+            padding-bottom: var(--nav-space);
+            padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+            overflow: hidden;
         }
-        .map-workspace { flex: 1; min-height: 0; min-width: 0; }
-        .map-viewport {
-            container-type: size;
-            touch-action: none;
-            background-color: var(--canvas);
-            background-image: radial-gradient(#8da9b4 1px, transparent 1px);
-            background-size: 18px 18px;
-        }
-        .map-viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-        .map-image { display: block; max-width: 100%; max-height: 100cqh; }
-        .map-placeholder {
-            width: min(92cqw, 144cqh);
-            aspect-ratio: 8 / 5;
-            display: grid;
-            place-items: center;
-            background-color: #f2f8f8;
-            background-image: linear-gradient(#cbdcde 1px, transparent 1px),
-                linear-gradient(90deg, #cbdcde 1px, transparent 1px);
-            background-size: 24px 24px;
-        }
-        .map-zoom {
-            background: #fafffe;
-            border: 1px solid #b8cdcf;
-            border-radius: .75rem;
-            color: var(--ink);
-            box-shadow: 0 3px 12px #142a3324;
-        }
-        .map-edit-tools { border-bottom: 1px solid #dfc58c; background: #fff4d7; color: #563d13; }
-        .inventory-panel {
-            flex: 0 1 56%;
-            min-height: 0;
-            background: #f7faf9;
-            border-top: 1px solid #b6cacc;
-            border-radius: 1rem 1rem 0 0;
-            box-shadow: 0 -4px 18px #163c4520;
-        }
-        .panel-header {
-            flex: none;
-            padding: .5rem .625rem;
-            border-bottom: 1px solid var(--line);
-            background: white;
-        }
-        .panel-scroll { overscroll-behavior: contain; }
+        .halftone { background: radial-gradient(circle, #202024 1.2px, transparent 1.5px) 0 0 / 8px 8px, var(--bg); }
+
+        /* ---------- 按鈕 ---------- */
         .control {
             display: inline-flex;
             align-items: center;
@@ -162,87 +71,417 @@
             gap: .375rem;
             min-height: 44px;
             min-width: 44px;
-            padding: .375rem .625rem;
-            border-radius: .5rem;
+            padding: .375rem 1rem;
+            border: 2px solid transparent;
+            border-radius: 99px;
             font-size: .875rem;
-            font-weight: 600;
+            font-weight: 700;
+            line-height: 1.2;
+            white-space: nowrap;
+            transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .1s var(--ease);
         }
-        .primary-action { background: var(--accent); color: white; }
-        .primary-action:hover { background: var(--accent-dark); }
-        .plain-action { color: var(--accent-dark); }
-        .plain-action:hover, .map-zoom button:hover { background: #e4f1ed; }
-        .zone-row, .inventory-card, .inventory-form {
-            border: 1px solid var(--line);
-            background: white;
-            border-radius: .75rem;
-        }
-        .zone-row:hover { background: #eaf6f1; border-color: #abbfb9; }
-        .zone-count {
-            padding: .25rem .5rem;
-            border-radius: .375rem;
-            background: #edf3f1;
-            color: var(--muted);
-            font-variant-numeric: tabular-nums;
-        }
-        .inventory-form { border-color: #abcfc2; }
-        .form-field {
-            display: grid;
-            gap: .25rem;
-            min-width: 0;
-            font-size: .8125rem;
-            font-weight: 600;
-            color: var(--ink);
-        }
-        .inventory-form input, .inventory-form select, .inventory-form textarea {
-            width: 100%;
-            min-height: 44px;
-            padding: .5rem;
-            border: 1px solid #aebfc3;
-            border-radius: .5rem;
-            background: white;
-            font-weight: 400;
-        }
-        .inventory-form input:focus-visible, .inventory-form select:focus-visible, .inventory-form textarea:focus-visible {
-            outline-color: var(--accent);
-        }
-        @media (max-width: 359px) {
-            .map-edit-tools button svg { display: none; }
-            .map-edit-tools input { width: 2.5rem; }
-        }
-        @media (min-width: 800px) {
-            .toolbar { grid-template-columns: minmax(12rem, 1fr) minmax(13rem, 30rem) auto; padding-block: .75rem; }
-            .toolbar-search { grid-column: 2; grid-row: 1; }
-            .workspace { flex-direction: row; }
-            .inventory-panel { flex: 0 0 clamp(20rem, 32vw, 28rem); }
-            .map-zoom { bottom: 1rem; right: 1rem; }
-        }
-        @media (min-width: 800px), (min-width: 600px) and (max-height: 500px) {
-            .inventory-panel { border-radius: 0; border-top: 0; border-left: 1px solid #b6cacc; box-shadow: -4px 0 18px #163c4514; }
-        }
-        @media (min-width: 600px) and (max-height: 500px) {
-            .workspace { flex-direction: row; }
-            .inventory-panel { flex-basis: 42%; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .animate-ping-small { animation: none !important; }
-        }
-        
-        img { 
-            -webkit-user-drag: none; 
-            -khtml-user-drag: none; 
-            -moz-user-drag: none; 
-            -o-user-drag: none; 
-            user-drag: none; 
-            pointer-events: none; 
-            will-change: transform;
-        }
+        .control svg { flex: none; }
+        .control:hover { background: #ffffff1f; }
+        .control:active { transform: scale(.95); }
+        .icon-only { padding: 0; width: 44px; }
+        .primary-action { background: var(--lime); color: var(--bg); }
+        .primary-action:hover { background: #fff; }
+        .soft-action { background: var(--cap); border-color: var(--edge); color: var(--text); }
+        .soft-action:hover { background: var(--lime); border-color: var(--lime); color: var(--bg); }
+        .danger-action { border-color: var(--alarm); color: #ff8f8f; }
+        .danger-action:hover { background: var(--alarm); color: var(--bg); }
+        .segment { display: inline-flex; gap: 2px; padding: 4px; border-radius: 99px; background: var(--cap); }
+        .segment .control { flex: 1; color: var(--grey); }
+        .segment .control:hover { color: var(--text); background: none; }
+        .segment .control[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 
+        /* ---------- 頂部列 ---------- */
+        .toolbar {
+            position: relative;
+            z-index: 60;
+            flex: none;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: .5rem .75rem;
+            padding: calc(.5rem + env(safe-area-inset-top)) .75rem .625rem;
+            background: var(--bg);
+            border-bottom: 2px solid var(--cap-hi);
+        }
+        .brand { min-width: 0; max-width: 100%; font-size: 1.25rem; font-weight: 900 !important; }
+        .brand-face { display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 44px; padding-inline: .375rem; }
+        .brand-face::before { content: ""; flex: none; width: .5rem; height: 1.25rem; border-radius: 1px; background: var(--lime); transform: skewX(-14deg); }
+        .brand-face > span, .brand-face > input { transform: skewX(-8deg); }
+        .brand-face > svg { color: var(--grey); }
+        .brand input { min-width: 0; background: transparent; font-weight: 900; }
+        .toolbar-search {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            min-width: 0;
+            border: 2px solid var(--field);
+            border-radius: 99px;
+            background: var(--bg);
+        }
+        .toolbar-search:focus-within { border-color: var(--lime); }
+        .toolbar-search input { outline: none !important; }
+        .toolbar-search input::placeholder { color: var(--grey); opacity: 1; }
+        .toolbar-search input::-webkit-search-cancel-button { display: none; }
+        .mode-switch {
+            position: fixed;
+            z-index: 50;
+            inset: auto 0 0;
+            border-radius: 20px 20px 0 0;
+            background: var(--panel);
+            padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        }
+        .mode-switch .control[aria-pressed="true"] { background: var(--lime); }
+        .tool-menu { position: relative; grid-column: 2; grid-row: 1; }
+        .tool-menu summary { cursor: pointer; list-style: none; }
+        .tool-menu summary::-webkit-details-marker { display: none; }
+        .tool-popover {
+            position: absolute;
+            inset-inline-end: 0;
+            inset-block-start: calc(100% + .5rem);
+            width: 11.5rem;
+            padding: .5rem;
+            background: var(--text);
+            color: var(--bg);
+            border-radius: 22px;
+            box-shadow: 0 10px 30px #000000b3;
+        }
+        .tool-popover .control { width: 100%; justify-content: flex-start; }
+        .tool-popover .control:hover { background: var(--lime); }
+        .tool-popover .control:focus-visible { outline-color: var(--bg); outline-offset: -3px; }
+
+        /* ---------- 大地圖 ---------- */
+        .workspace { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+        .map-workspace { flex: 1; min-height: 0; min-width: 0; }
+        .map-viewport { container-type: size; touch-action: none; padding: 16px 14px; }
+        .map-image { display: block; max-width: 100%; max-height: 100cqh; border-radius: 16px; will-change: transform; }
         .map-container {
+            border-radius: 16px;
+            box-shadow: 0 0 0 3px var(--edge);
             will-change: transform;
             transform-origin: center center;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
         }
+        .map-container.editing { box-shadow: 0 0 0 4px var(--hot); }
+        .map-placeholder {
+            width: min(92cqw, 144cqh);
+            aspect-ratio: 8 / 5;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: var(--cap);
+        }
+        /* 編號：外圈是區域顏色，任何顏色都能保持白字黑底的對比 */
+        .zone-no { display: block; flex: none; width: 2.75rem; height: 2.75rem; padding: 4px; border-radius: 99px; font-size: 1.25rem; }
+        .zone-no b {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            height: 100%;
+            border-radius: 99px;
+            background: var(--bg);
+            color: #fff;
+            font-family: var(--num);
+            font-style: italic;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .map-marker .zone-no { width: 100%; height: 100%; padding: 12%; font-size: inherit; box-shadow: 0 2px 8px #000000a6; }
+        .map-marker[aria-pressed="true"] .zone-no { box-shadow: 0 0 0 3px #fff; }
+        .map-marker[aria-pressed="true"] .zone-no b { background: var(--lime); color: var(--bg); }
+        .map-label {
+            position: absolute;
+            top: 100%;
+            margin-top: 1px;
+            max-width: 9rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 1px .625rem;
+            border-radius: 99px;
+            background: #0a0a0be6;
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 700;
+        }
+        .map-marker[aria-pressed="true"] .map-label { background: var(--lime); color: var(--bg); }
+        /* 地圖太小時名稱會互相重疊，只留編號與選取中的名稱，放大後再全部顯示 */
+        .map-container[data-dense="true"] .map-marker[aria-pressed="false"] .map-label { display: none; }
+        .map-float {
+            position: absolute;
+            z-index: 30;
+            bottom: .75rem;
+            display: flex;
+            gap: 2px;
+            padding: 3px;
+            border: 2px solid var(--edge);
+            border-radius: 99px;
+            background: var(--bg);
+        }
+        .map-edit-tools {
+            background: var(--hot);
+            color: var(--bg);
+            border-bottom: 8px solid transparent;
+            border-image: repeating-linear-gradient(-55deg, var(--bg) 0 9px, var(--hot) 9px 18px) 0 0 8;
+        }
+        .map-edit-tools .control { background: var(--bg); color: var(--text); }
+        .map-edit-tools .control:hover { background: #fff; color: var(--bg); }
+
+        .inventory-panel { flex: 0 1 56%; min-height: 0; background: var(--panel); border-radius: 24px 24px 0 0; }
+        .panel-header { flex: none; padding: .75rem .75rem .5rem; }
+        .panel-scroll { overscroll-behavior: contain; }
+        .panel-list { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+        .zone-row {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            width: 100%;
+            min-height: 56px;
+            padding: .375rem 1rem .375rem .375rem;
+            border-radius: 99px;
+            background: var(--cap-hi);
+            font-weight: 700;
+            text-align: left;
+            transition: background-color .15s var(--ease), color .15s var(--ease);
+        }
+        .zone-row:hover { background: var(--text); color: var(--bg); }
+
+        /* ---------- 樹狀清單 ---------- */
+        .tree-view { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+        .tree-inner { max-width: 79rem; margin-inline: auto; padding: 1rem .75rem 2rem; }
+        .tree-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+        .summary { flex: 1 0 100%; min-width: 0; }
+        .summary-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; font-weight: 700; color: var(--grey); }
+        .summary-line b { font-family: var(--num); font-style: italic; font-size: 3.75rem; line-height: .85; letter-spacing: -.02em; color: var(--lime); margin-right: .375rem; }
+        .summary-line span:first-child { color: var(--text); }
+        .summary-line .attention { color: #ff8a55; }
+        /* 每格是一個區域，寬度依項目數；橘色部分是需注意或維修的比例 */
+        .meter { display: flex; gap: 3px; height: 14px; margin: .75rem 4px 0; }
+        .meter i { min-width: 4px; border-radius: 1px; background: linear-gradient(90deg, var(--lime) calc(100% - var(--hot-share)), var(--hot) 0); transform: skewX(-18deg); }
+        .meter i.none { background: var(--edge); }
+        .zone-branch { margin-bottom: .625rem; border-radius: 32px; background: var(--panel); scroll-margin-top: 8px; }
+        .open > .branch-title { position: sticky; top: 6px; z-index: 5; }
+        .branch-head {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            width: 100%;
+            min-height: 60px;
+            padding: .5rem .625rem .5rem .5rem;
+            border-radius: 32px;
+            background: var(--cap-hi);
+            text-align: left;
+            transition: background-color .15s var(--ease), color .15s var(--ease);
+        }
+        .branch-head:hover { background: #3d3d43; }
+        .open .branch-head { background: var(--lime); color: var(--bg); box-shadow: 0 0 0 6px var(--panel); }
+        .branch-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 1.0625rem; font-weight: 900; }
+        .branch-toggle {
+            display: grid;
+            place-items: center;
+            flex: none;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 99px;
+            background: var(--bg);
+            color: var(--lime);
+            transition: transform .2s var(--ease);
+        }
+        .open .branch-toggle { transform: rotate(180deg); }
+        .branch-body { padding: 1rem .625rem .75rem; animation: branch-in .2s var(--ease); }
+        @keyframes branch-in { from { opacity: 0; transform: translateY(-6px); } }
+        .branch-items { margin-top: .75rem; container-type: inline-size; }
+
+        /* ---------- 財產項目 ---------- */
+        .detail-list { display: grid; gap: .5rem; }
+        .detail-wrap { container-type: inline-size; }
+        .detail-card {
+            position: relative;
+            display: grid;
+            grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+            grid-template-areas: "photo main actions" "photo facts actions" "note note note";
+            gap: .25rem .75rem;
+            align-items: start;
+            padding: .625rem;
+            border-radius: 20px;
+            background: var(--cap);
+        }
+        .photo { display: block; overflow: hidden; background: var(--cap-hi); cursor: zoom-in; }
+        .photo:disabled { cursor: default; }
+        .photo:focus-visible { outline-offset: -3px; }
+        .photo img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-empty { display: grid; place-items: center; width: 100%; height: 100%; color: #77777f; }
+        .detail-card > .photo { grid-area: photo; width: 4.5rem; height: 4.5rem; border-radius: 14px; }
+        .detail-main { grid-area: main; min-width: 0; }
+        .item-name { font-size: .9375rem; line-height: 1.4; overflow-wrap: anywhere; }
+        .item-id { font-family: var(--num); font-size: 1rem; font-weight: 600; letter-spacing: .04em; color: var(--lime); overflow-wrap: anywhere; }
+        .plain-zone { justify-content: flex-start; max-width: 100%; margin-left: -.625rem; padding-inline: .625rem; font-size: .8125rem; color: var(--grey); white-space: normal; text-align: left; }
+        .facts { grid-area: facts; display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+        .item-note {
+            grid-area: note;
+            min-width: 0;
+            padding: .5rem .875rem;
+            border-radius: 14px;
+            background: var(--bg);
+            color: #d3d3d6;
+            font-size: .8125rem;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .extra-photos { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .375rem; }
+        .extra-photos .photo { width: 44px; height: 44px; border-radius: 12px; }
+        .detail-actions { grid-area: actions; display: flex; flex-direction: column; margin: -.25rem -.25rem 0 0; color: var(--grey); }
+        .detail-actions .control:hover { color: var(--bg); background: var(--lime); }
+        .detail-actions .remove:hover { background: var(--alarm); }
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 24px;
+            padding: 0 .625rem;
+            border-radius: 99px;
+            background: #38383d;
+            color: var(--text);
+            font-size: .75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .tag-normal { background: #28331a; color: #cdee8c; }
+        .tag-warning { background: var(--hot); color: var(--bg); }
+        .tag-maintenance { background: var(--alarm); color: var(--bg); }
+        .open .branch-title .tag { background: var(--bg); color: var(--text); }
+        .open .branch-title .tag-warning { color: #ff8a55; }
+        .open .branch-title .tag-maintenance { color: #ff8f8f; }
+        @container (min-width: 720px) {
+            .detail-card {
+                grid-template-columns: 5.5rem minmax(0, 1.15fr) 9.5rem minmax(0, 1fr) auto;
+                grid-template-areas: "photo main facts note actions";
+                gap: 1rem;
+                align-items: center;
+            }
+            .detail-card > .photo { width: 5.5rem; height: 4.5rem; }
+            .detail-actions { flex-direction: row; margin: 0; }
+        }
+        .gallery { display: grid; gap: .625rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.75rem), 1fr)); }
+        @container (min-width: 600px) { .gallery { gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); } }
+        .gallery-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            border-radius: 20px;
+            background: var(--cap);
+            transition: box-shadow .15s var(--ease);
+        }
+        .gallery-card > .photo { width: 100%; aspect-ratio: 4 / 3; border-radius: 20px 20px 0 0; }
+        .gallery-info { display: flex; flex-direction: column; flex: 1; gap: .125rem; padding: .625rem .75rem .75rem; }
+        .gallery-info .item-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+        .gallery-info .facts { margin-top: auto; padding-top: .375rem; }
+        .gallery-edit { position: absolute; top: .375rem; right: .375rem; background: #0a0a0bd9; }
+        .gallery-edit:hover { background: var(--lime); color: var(--bg); }
+        @media (hover: hover) { .gallery-card:hover { box-shadow: 0 0 0 2px var(--lime); } }
+        .empty { padding: 1.75rem 1rem; text-align: center; color: var(--grey); font-size: .875rem; }
+        .empty > svg { margin: 0 auto .5rem; }
+
+        /* ---------- 表單視窗 ---------- */
+        .sheet {
+            width: min(34rem, calc(100vw - 2rem));
+            max-width: none;
+            max-height: min(92dvh, 52rem);
+            margin: auto;
+            padding: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            border: 2px solid var(--edge);
+            border-radius: 28px;
+            background: var(--panel);
+            color: var(--text);
+        }
+        .sheet::backdrop { background: #000000b8; }
+        .sheet[open] { animation: branch-in .2s var(--ease); }
+        .sheet-head {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .75rem .75rem .5rem 1.25rem;
+            background: var(--panel);
+            font-size: 1.25rem;
+        }
+        .sheet-head h2 { font-weight: 900; transform: skewX(-8deg); }
+        .sheet-body { display: grid; gap: .75rem; padding: 0 1.25rem 1.25rem; }
+        .form-field { display: grid; gap: .25rem; min-width: 0; font-size: .8125rem; font-weight: 700; color: var(--grey); }
+        .form-field input, .form-field select, .form-field textarea {
+            width: 100%;
+            min-height: 46px;
+            padding: .5rem 1rem;
+            border: 2px solid var(--field);
+            border-radius: 99px;
+            background: var(--bg);
+            color: var(--text);
+        }
+        .form-field textarea { border-radius: 20px; }
+        .form-field :focus-visible { outline: none; border-color: var(--lime); }
+        .photo-drop { display: flex; align-items: center; gap: .75rem; padding: .625rem; border: 2px dashed var(--field); border-radius: 20px; }
+        .photo-drop.over { border-color: var(--lime); background: var(--cap-hi); }
+        .photo-drop .photo { flex: none; width: 4rem; height: 4rem; border-radius: 14px; cursor: default; }
+        .zone-form { display: grid; gap: .75rem; padding: .875rem; margin-bottom: .75rem; border: 2px solid var(--hot); border-radius: 20px; }
+        .swatch { min-height: 32px; aspect-ratio: 1; border-radius: 99px; }
+        .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--panel), 0 0 0 6px #fff; }
+        .zoom-image { max-width: 100%; max-height: 82dvh; object-fit: contain; border-radius: 16px; }
+
+        /* ---------- 版面：手機直式用底部切換列，較寬時切換鈕併入頂部 ---------- */
+        @media (max-width: 599px), (max-width: 767px) and (orientation: portrait) {
+            :root { --nav-space: calc(60px + env(safe-area-inset-bottom)); }
+            .sheet { width: 100%; margin: auto 0 0; border-width: 2px 0 0; border-radius: 28px 28px 0 0; }
+            .sheet-body { padding-inline: 1rem; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+        }
+        @media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
+            .toolbar {
+                grid-template-columns: minmax(0, auto) auto minmax(8rem, 1fr) auto;
+                gap: .75rem;
+                padding: calc(.625rem + env(safe-area-inset-top)) clamp(.75rem, 2vw, 1.5rem) .625rem;
+            }
+            .toolbar-search { grid-column: 3; grid-row: 1; justify-self: end; width: 100%; max-width: 30rem; }
+            .tool-menu { grid-column: 4; }
+            .mode-switch { position: static; grid-column: 2; grid-row: 1; padding: 4px; border-radius: 99px; background: var(--cap); }
+        }
+        @media (min-width: 768px) {
+            .brand { font-size: 1.5rem; }
+            .tree-inner { padding: 1.5rem 1.5rem 3rem; }
+            .summary { flex: 1 1 24rem; }
+            .summary-line b { font-size: 5rem; }
+            .tree-tools { align-items: flex-end; margin-bottom: 1.25rem; }
+            .branch-name { font-size: 1.25rem; }
+            /* 樹狀的枝幹線 */
+            .branch-body { position: relative; padding: 1.25rem 1rem 1rem 3.75rem; }
+            .branch-body::before { content: ""; position: absolute; top: 6px; bottom: 3.25rem; left: calc(1.875rem - 1px); border-left: 2px solid var(--edge); }
+            .branch-body .detail-card::before { content: ""; position: absolute; top: calc(50% - 1px); left: -1.875rem; width: 1.875rem; border-top: 2px solid var(--edge); }
+        }
+        @media (min-width: 600px) and (orientation: landscape) {
+            .workspace { flex-direction: row; }
+            .inventory-panel { flex: 0 0 clamp(18rem, 32vw, 28rem); border-radius: 0; }
+        }
+        /* 手機橫式：高度很小，壓縮標題列 */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .toolbar { padding-block: .25rem; }
+            .brand { font-size: 1.125rem; }
+            .segment .control { padding-inline: .75rem; }
+            .tree-inner { padding-top: .75rem; }
+            .summary-line b { font-size: 2.5rem; }
+            .meter { height: 8px; margin-top: .375rem; }
+            .open > .branch-title { position: static; }
+        }
+
+        img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
 
         /* 自定義縮小的光暈動畫 (Halo Effect) */
         @keyframes ping-small {
@@ -250,13 +489,16 @@
             100% { transform: scale(2.0); opacity: 0; }
         }
         .animate-ping-small { animation: ping-small 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
     </style>
 </head>
-<body class="app-shell bg-gray-50 text-slate-800 overflow-hidden">
+<body class="app-shell">
     <div id="root" class="h-full w-full"></div>
 
     <script type="text/babel">
-        const { useState, useMemo, useRef, useEffect } = React;
+        const { useState, useMemo, useRef, useEffect, useLayoutEffect } = React;
 
         const compressImage = (file) => {
             return new Promise((resolve, reject) => {
@@ -287,7 +529,7 @@
         };
 
         const IconBase = ({ d, size = 24, className = "", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
                 {Array.isArray(d) ? d.map((path, i) => <path key={i} d={path} />) : <path d={d} />}
             </svg>
         );
@@ -313,8 +555,12 @@
             Menu: (props) => <IconBase d={["M3 12h18", "M3 6h18", "M3 18h18"]} {...props} />,
             ZoomIn: (props) => <IconBase d={["M12 5v14", "M5 12h14"]} {...props} />,
             ZoomOut: (props) => <IconBase d={["M5 12h14"]} {...props} />,
+            ChevronDown: (props) => <IconBase d="m6 9 6 6 6-6" {...props} />,
+            MapIcon: (props) => <IconBase d={["M9 4 3 6.5v14L9 18l6 2.5 6-2.5V4l-6 2.5L9 4z", "M9 4v14", "M15 6.5v14"]} {...props} />,
+            ListTree: (props) => <IconBase d={["M8 5h13", "M13 12h8", "M13 19h8", "M3 5v12a2 2 0 0 0 2 2h4", "M3 12h6"]} {...props} />,
+            Grid: (props) => <IconBase d={["M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h6v6h-6z"]} {...props} />,
         };
-        const { MapPin, X, Package, Search, Info, AlertCircle, CheckCircle, Smartphone, Upload, Edit3, Save, Plus, ImageIcon, Trash2, Pencil, Download, FileJson, Menu, ZoomIn, ZoomOut } = Icons;
+        const { MapPin, X, Package, Search, AlertCircle, CheckCircle, Upload, Edit3, Save, Plus, ImageIcon, Trash2, Pencil, Download, FileJson, Menu, ZoomIn, ZoomOut, ChevronDown, MapIcon, ListTree, Grid } = Icons;
 
         const INITIAL_DATA = [
             {
@@ -327,20 +573,102 @@
             }
         ];
 
-        const StatusBadge = ({ status }) => {
-            const config = {
-                normal: { color: 'text-green-600 bg-green-50', icon: CheckCircle, text: '正常' },
-                warning: { color: 'text-yellow-600 bg-yellow-50', icon: AlertCircle, text: '注意' },
-                maintenance: { color: 'text-red-600 bg-red-50', icon: X, text: '維修' },
-            };
-            const current = config[status] || config.normal;
-            const IconComp = current.icon;
-            return (
-                <span className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${current.color} whitespace-nowrap`}>
-                    <IconComp size={12} /> {current.text}
-                </span>
-            );
+        const STATUS = {
+            normal: { icon: CheckCircle, text: '正常' },
+            warning: { icon: AlertCircle, text: '注意' },
+            maintenance: { icon: X, text: '維修' },
         };
+        const StatusBadge = ({ status, count }) => {
+            const key = STATUS[status] ? status : 'normal';
+            const IconComp = STATUS[key].icon;
+            return <span className={`tag tag-${key}`}><IconComp size={12} /> {STATUS[key].text}{count != null && ` ${count}`}</span>;
+        };
+
+        // 照片可能是數千像素的原圖，整批直接顯示會吃光手機記憶體；
+        // 進入畫面時才逐張縮成小圖，原圖只在放大預覽時使用。
+        const THUMB_SIZE = 480;
+        const thumbCache = new Map();
+        let thumbQueue = Promise.resolve();
+        const needsThumb = (src) => src.startsWith('data:image/') && src.length > 150 * 1024;
+        const makeThumb = (src) => {
+            thumbQueue = thumbQueue.then(async () => {
+                if (thumbCache.has(src)) return;
+                const img = new Image();
+                img.src = src;
+                await img.decode();
+                const ratio = Math.min(1, THUMB_SIZE / Math.max(img.naturalWidth, img.naturalHeight));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.naturalWidth * ratio);
+                canvas.height = Math.round(img.naturalHeight * ratio);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#f4f4f2';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+                if (blob) thumbCache.set(src, URL.createObjectURL(blob));
+            }).catch(() => {});
+            return thumbQueue.then(() => thumbCache.get(src) ?? src);
+        };
+
+        const releaseThumbs = (zones) => {
+            const inUse = new Set(zones.flatMap(zone => zone.items.flatMap(item => [item.image, item.additionalImages].flat())));
+            for (const [src, url] of thumbCache) {
+                if (!inUse.has(src)) { URL.revokeObjectURL(url); thumbCache.delete(src); }
+            }
+        };
+
+        const NO_IMAGE_URL = 'https://placehold.co/150/gray/white?text=No+Image';
+        const hasPhoto = (src) => typeof src === 'string' && src !== '' && src !== NO_IMAGE_URL;
+
+        const Thumb = ({ src, alt }) => {
+            const ref = useRef(null);
+            const [loaded, setLoaded] = useState({ src: null, url: null });
+            const [failedSrc, setFailedSrc] = useState(null);
+            const exists = hasPhoto(src) && failedSrc !== src;
+            const url = !exists ? null : !needsThumb(src) ? src : thumbCache.get(src) ?? (loaded.src === src ? loaded.url : null);
+
+            useEffect(() => {
+                if (!exists || url) return;
+                let active = true;
+                const observer = new IntersectionObserver((entries) => {
+                    if (!entries.some(entry => entry.isIntersecting)) return;
+                    observer.disconnect();
+                    makeThumb(src).then(result => { if (active) setLoaded({ src, url: result }); });
+                }, { rootMargin: '200px' });
+                observer.observe(ref.current);
+                return () => { active = false; observer.disconnect(); };
+            }, [src, exists, url]);
+
+            if (url) return <img src={url} alt={alt} loading="lazy" decoding="async" onError={() => setFailedSrc(src)} />;
+            return <span ref={ref} className="photo-empty">{exists ? null : <ImageIcon size={24} />}</span>;
+        };
+
+        const Sheet = ({ label, onClose, children }) => {
+            const ref = useRef(null);
+            useLayoutEffect(() => {
+                const dialog = ref.current;
+                dialog.showModal();
+                return () => dialog.close();
+            }, []);
+            // 只聽 close：檔案選擇器取消時也會冒泡 cancel 事件，不能拿來當作關閉表單
+            return <dialog ref={ref} className="sheet" aria-label={label} onClose={onClose}>{children}</dialog>;
+        };
+
+        const ZoneNumber = ({ zone, number }) => <span className={`zone-no relative ${zone.color || 'bg-slate-500'}`}><b>{number}</b></span>;
+
+        const DEFAULT_DESCRIPTIONS = ['新區域描述', '請匯入資料或開始編輯'];
+        const zoneDescription = (zone) => DEFAULT_DESCRIPTIONS.includes(zone.description) ? '' : zone.description;
+
+        const readSetting = (key, allowed) => {
+            try {
+                const value = localStorage.getItem(key);
+                return allowed.includes(value) ? value : allowed[0];
+            } catch { return allowed[0]; }
+        };
+        const saveSetting = (key, value) => { try { localStorage.setItem(key, value); } catch { /* 無痕模式可能禁止儲存 */ } };
+
+        const ZONE_COLORS = ['bg-red-500', 'bg-orange-500', 'bg-amber-500', 'bg-yellow-500', 'bg-lime-500', 'bg-green-500', 'bg-emerald-500', 'bg-teal-500', 'bg-cyan-500', 'bg-sky-500', 'bg-blue-500', 'bg-indigo-500', 'bg-violet-500', 'bg-purple-500', 'bg-fuchsia-500', 'bg-pink-500', 'bg-rose-500', 'bg-slate-500', 'bg-gray-500', 'bg-zinc-500', 'bg-neutral-500', 'bg-stone-500', 'bg-red-700', 'bg-orange-700', 'bg-green-700', 'bg-blue-700', 'bg-purple-700', 'bg-pink-700', 'bg-gray-700', 'bg-red-400', 'bg-blue-400', 'bg-green-400'];
+
 
         function App() {
             const [appTitle, setAppTitle] = useState('廠區盤點系統');
@@ -355,7 +683,11 @@
             const [isEditing, setIsEditing] = useState(false);
             const [draggingId, setDraggingId] = useState(null);
             const [markerSize, setMarkerSize] = useState(48);
-            const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.matchMedia('(min-width: 800px)').matches);
+            const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+            const [viewMode, setViewMode] = useState(() => readSetting('rgnz-view-mode', ['map', 'list']));
+            const [itemView, setItemView] = useState(() => readSetting('rgnz-item-view', ['detail', 'gallery']));
+            const [openZones, setOpenZones] = useState(() => new Set());
+            const [searchClosedZones, setSearchClosedZones] = useState(() => new Set()); // 搜尋時預設全部展開，只記使用者收起的
             const [zoomedImage, setZoomedImage] = useState(null);
 
             const transformRef = useRef({ scale: 1, x: 0, y: 0 });
@@ -375,6 +707,7 @@
             const dataInputRef = useRef(null);
             const toolsRef = useRef(null);
             const panelScrollRef = useRef(null);
+            const treeRef = useRef(null);
             const [itemFormMode, setItemFormMode] = useState('closed');
             const [formData, setFormData] = useState({ id: '', name: '', quantity: 1, unit: '台', status: 'normal', image: null, note: '', zoneId: null });
             const [originalItemId, setOriginalItemId] = useState(null);
@@ -391,6 +724,7 @@
             }, []);
 
             const startMapEditing = () => {
+                changeViewMode('map');
                 panelScrollRef.current?.scrollTo({ top: 0 });
                 setIsEditing(true);
                 setItemFormMode('closed');
@@ -420,8 +754,15 @@
                     const fixedScale = scale.toFixed(3);
                     mapRef.current.style.transform = `translate3d(${fixedX}px, ${fixedY}px, 0) scale(${fixedScale})`;
                     mapRef.current.style.setProperty('--map-scale-inverse', `${(1 / scale).toFixed(3)}`);
+                    mapRef.current.dataset.dense = mapRef.current.offsetWidth * scale < 760;
                 }
             };
+
+            useEffect(() => {
+                const observer = new ResizeObserver(requestUpdateMapStyle);
+                observer.observe(mapRef.current);
+                return () => observer.disconnect();
+            }, []);
 
             // --- 地圖操作邏輯 ---
             const handleWheel = (e) => {
@@ -614,6 +955,7 @@
                         const base64 = await compressImage(file);
                         setFailedMapImage(null);
                         setMapImage(base64);
+                        changeViewMode('map');
                         resetMapView();
                     } catch(e) { alert('圖片讀取失敗'); }
                 }
@@ -688,20 +1030,17 @@
                 }
             };
 
-            const openAddMode = () => {
-                panelScrollRef.current?.scrollTo({ top: 0 });
-                const initialZoneId = activeZone?.id ?? inventoryData[0]?.id ?? null;
-                setFormData({ id: '', name: '', quantity: 1, unit: '台', status: 'normal', image: null, note: '', zoneId: initialZoneId });
+            const openAddMode = (zoneId) => {
+                setFormData({ id: '', name: '', quantity: 1, unit: '台', status: 'normal', image: null, note: '', zoneId });
                 setOriginalItemId(null); 
                 setOriginalZoneId(null);
                 setItemFormMode('add');
             };
-            const openEditMode = (item) => {
+            const openEditMode = (item, currentZoneId) => {
                 const { zoneId, zoneName, type, ...itemFields } = item;
-                const zId = activeZone?.id ?? zoneId;
-                setFormData({ ...itemFields, zoneId: zId });
+                setFormData({ ...itemFields, zoneId: currentZoneId });
                 setOriginalItemId(item.id); 
-                setOriginalZoneId(zId); 
+                setOriginalZoneId(currentZoneId); 
                 setItemFormMode('edit');
             };
             const handleSaveItem = () => {
@@ -715,7 +1054,7 @@
                     return;
                 }
                 const { zoneId, ...itemFields } = formData;
-                const itemToSave = { ...itemFields, image: formData.image || 'https://placehold.co/150/gray/white?text=No+Image' };
+                const itemToSave = { ...itemFields, image: formData.image || NO_IMAGE_URL };
                 setInventoryData(prevData => {
                     let newData = [...prevData];
                     if (itemFormMode === 'edit' && originalZoneId != null && originalZoneId !== targetZoneId) {
@@ -736,14 +1075,13 @@
                     });
                     return newData;
                 });
+                setOpenZones(prev => new Set(prev).add(targetZoneId));
                 setItemFormMode('closed');
                 setOriginalItemId(null);
                 setOriginalZoneId(null);
             };
-            const handleDeleteItem = (itemId, itemZoneId) => {
+            const handleDeleteItem = (itemId, targetZoneId) => {
                 if(!confirm('確定刪除？')) return;
-                const targetZoneId = activeZone?.id ?? itemZoneId;
-                if (targetZoneId == null) return;
                 setInventoryData(prevData => prevData.map(zone => {
                     if (zone.id === targetZoneId) {
                         return { ...zone, items: zone.items.filter(item => item.id !== itemId) };
@@ -806,6 +1144,8 @@
                             if (Number.isFinite(parsed.markerSize) && parsed.markerSize > 0) setMarkerSize(parsed.markerSize);
                         }
                         alert('匯入成功！');
+                        setOpenZones(new Set());
+                        releaseThumbs(zones);
                         resetInventoryView();
                         resetMapView();
                     } catch (error) { alert('匯入失敗：請選擇有效的盤點 JSON 檔案。'); }
@@ -819,6 +1159,7 @@
                 panelScrollRef.current?.scrollTo({ top: 0 });
                 setActiveZoneId(null);
                 setSearchTerm('');
+                setSearchClosedZones(new Set());
                 setItemFormMode('closed');
             };
             const openZone = (id) => {
@@ -840,29 +1181,154 @@
 
             const normalizeSearch = (value) => String(value ?? '').normalize('NFKC').trim().toLowerCase();
             const searchQuery = normalizeSearch(searchTerm);
-            const displayItems = useMemo(() => {
-                if (activeZone) return activeZone.items;
-                return inventoryData.flatMap(zone => {
-                    const zoneEntry = { ...zone, type: 'zone' };
-                    if (!searchQuery) return [zoneEntry];
-                    const results = [];
-                    if (normalizeSearch(zone.name).includes(searchQuery)) results.push(zoneEntry);
-                    for (const item of zone.items) {
-                        if ([item.name, item.id].some(value => normalizeSearch(value).includes(searchQuery))) {
-                            results.push({ ...item, zoneName: zone.name, zoneId: zone.id, type: 'item' });
-                        }
-                    }
-                    return results;
+            const searchResults = useMemo(() => inventoryData.flatMap(zone => {
+                if (!searchQuery) return [{ zone, nameMatched: true, items: [] }];
+                const nameMatched = normalizeSearch(zone.name).includes(searchQuery);
+                const items = zone.items.filter(item =>
+                    [item.name, item.id].some(value => normalizeSearch(value).includes(searchQuery)));
+                return nameMatched || items.length ? [{ zone, nameMatched, items }] : [];
+            }), [searchQuery, inventoryData]);
+            const resultCount = searchResults.reduce((sum, { nameMatched, items }) => sum + (nameMatched ? 1 : 0) + items.length, 0);
+            const totalItems = inventoryData.reduce((sum, zone) => sum + zone.items.length, 0);
+
+            const isZoneOpen = (id) => searchQuery ? !searchClosedZones.has(id) : openZones.has(id);
+            const allZonesOpen = searchResults.length > 0 && searchResults.every(({ zone }) => isZoneOpen(zone.id));
+            const toggleZone = (id, branch) => {
+                const closing = isZoneOpen(id);
+                (searchQuery ? setSearchClosedZones : setOpenZones)(prev => {
+                    const next = new Set(prev);
+                    if (!next.delete(id)) next.add(id);
+                    return next;
                 });
-            }, [activeZone, searchQuery, inventoryData]);
+                // 從長清單中途收合時，把標題帶回畫面，避免跳到不相干的區域
+                if (closing) requestAnimationFrame(() => {
+                    if (branch.getBoundingClientRect().top < treeRef.current.getBoundingClientRect().top) branch.scrollIntoView({ block: 'start' });
+                });
+            };
+            const toggleAllZones = () => {
+                const ids = searchResults.map(({ zone }) => zone.id);
+                if (searchQuery) setSearchClosedZones(new Set(allZonesOpen ? ids : []));
+                else setOpenZones(new Set(allZonesOpen ? [] : ids));
+            };
+            const changeViewMode = (mode) => {
+                setViewMode(mode);
+                saveSetting('rgnz-view-mode', mode);
+                if (mode === 'list') setIsEditing(false);
+            };
+            const changeItemView = (view) => {
+                setItemView(view);
+                saveSetting('rgnz-item-view', view);
+            };
+            const locateZone = (id) => {
+                changeViewMode('map');
+                resetMapView();
+                openZone(id);
+            };
+
+            const renderPhoto = (src, name) => (
+                <button className="photo" disabled={!hasPhoto(src)} onClick={() => setZoomedImage(src)} aria-label={`放大 ${name} 的圖片`}>
+                    <Thumb src={src} alt={name} />
+                </button>
+            );
+            const zoneNumber = (zone) => String(inventoryData.indexOf(zone) + 1).padStart(2, '0');
+            const needsAttention = (item) => item.status === 'warning' || item.status === 'maintenance';
+            const attentionCount = inventoryData.reduce((sum, zone) => sum + zone.items.filter(needsAttention).length, 0);
+            const itemKey = (zone, item) => JSON.stringify([zone.id, item.id]);
+            const renderDetail = (zone, item, showZone) => {
+                const extraPhotos = Array.isArray(item.additionalImages) ? item.additionalImages.filter(hasPhoto) : [];
+                return (
+                    <article key={itemKey(zone, item)} className="detail-card">
+                        {renderPhoto(item.image, item.name)}
+                        <div className="detail-main">
+                            <h3 className="item-name">{item.name}</h3>
+                            <p className="item-id">{item.id}</p>
+                            {showZone && <button className="control plain-zone" onClick={() => openZone(zone.id)}><MapPin size={14} className="shrink-0" /> {zone.name}</button>}
+                        </div>
+                        <div className="facts">
+                            <span className="tag">{item.quantity} {item.unit}</span>
+                            <StatusBadge status={item.status} />
+                        </div>
+                        {(item.note || extraPhotos.length > 0) && (
+                            <div className="item-note">
+                                {item.note}
+                                {extraPhotos.length > 0 && <div className="extra-photos">{extraPhotos.map((src, index) => <React.Fragment key={index}>{renderPhoto(src, `${item.name} 其他照片 ${index + 1}`)}</React.Fragment>)}</div>}
+                            </div>
+                        )}
+                        <div className="detail-actions">
+                            <button aria-label={`編輯 ${item.name}`} onClick={() => openEditMode(item, zone.id)} className="control icon-only"><Pencil size={18} /></button>
+                            <button aria-label={`刪除 ${item.name}`} onClick={() => handleDeleteItem(item.id, zone.id)} className="control icon-only remove"><Trash2 size={18} /></button>
+                        </div>
+                    </article>
+                );
+            };
+            const renderGalleryCard = (zone, item) => (
+                <article key={itemKey(zone, item)} className="gallery-card">
+                    {renderPhoto(item.image, item.name)}
+                    <div className="gallery-info">
+                        <h3 className="item-name" title={item.name}>{item.name}</h3>
+                        <p className="item-id">{item.id}</p>
+                        <div className="facts">
+                            <span className="tag">{item.quantity} {item.unit}</span>
+                            <StatusBadge status={item.status} />
+                        </div>
+                    </div>
+                    <button aria-label={`編輯 ${item.name}`} onClick={() => openEditMode(item, zone.id)} className="control icon-only gallery-edit"><Pencil size={18} /></button>
+                </article>
+            );
+            const renderEmpty = (text) => (
+                <div className="empty">
+                    <Package size={36} />
+                    <p role="status">{text}</p>
+                    {totalItems === 0 && !searchQuery && <button className="control primary-action mt-3" onClick={() => dataInputRef.current.click()}><FileJson size={16} /> 匯入盤點資料</button>}
+                </div>
+            );
+            const NO_RESULT = '找不到符合的區域或財產，請試試其他關鍵字。';
+
+            const renderBranch = ({ zone, items: matchedItems }, index) => {
+                const open = isZoneOpen(zone.id);
+                // 只有區域名稱符合時，顯示該區域的全部項目
+                const items = matchedItems.length ? matchedItems : zone.items;
+                const countOf = (status) => zone.items.filter(item => item.status === status).length;
+                const bodyId = `branch-${index}`;
+                return (
+                    <section key={JSON.stringify(zone.id)} className={`zone-branch ${open ? 'open' : ''}`}>
+                        <h2 className="branch-title">
+                            <button className="branch-head" aria-expanded={open} aria-controls={open ? bodyId : undefined}
+                                onClick={(e) => toggleZone(zone.id, e.currentTarget.closest('.zone-branch'))}>
+                                <ZoneNumber zone={zone} number={zoneNumber(zone)} />
+                                <span className="branch-name">{zone.name}</span>
+                                <span className="flex flex-wrap justify-end gap-1">
+                                    {['warning', 'maintenance'].map(status => countOf(status) > 0 && <StatusBadge key={status} status={status} count={countOf(status)} />)}
+                                    <span className="tag">{items.length < zone.items.length ? `${items.length} / ${zone.items.length}` : zone.items.length} 項</span>
+                                </span>
+                                <span className="branch-toggle"><ChevronDown size={20} /></span>
+                            </button>
+                        </h2>
+                        {open && (
+                            <div className="branch-body" id={bodyId}>
+                                {zoneDescription(zone) && <p className="mb-2 break-words text-sm">{zoneDescription(zone)}</p>}
+                                <div className="flex flex-wrap gap-2">
+                                    <button className="control primary-action" onClick={() => openAddMode(zone.id)}><Plus size={16} /> 新增項目</button>
+                                    <button className="control soft-action" onClick={() => locateZone(zone.id)}><MapPin size={16} /> 在地圖上看</button>
+                                </div>
+                                <div className="branch-items">
+                                    {items.length === 0 ? renderEmpty('此區域尚無項目。')
+                                        : itemView === 'detail' ? <div className="detail-list">{items.map(item => renderDetail(zone, item))}</div>
+                                        : <div className="gallery">{items.map(item => renderGalleryCard(zone, item))}</div>}
+                                </div>
+                            </div>
+                        )}
+                    </section>
+                );
+            };
 
             const renderItemForm = () => (
-                <div className="inventory-form p-3 sm:p-4">
-                    <div className="flex justify-between items-center mb-2">
-                        <h3 className="font-bold text-slate-900">{itemFormMode === 'add' ? '新增項目' : '編輯項目'}</h3>
-                        <button onClick={() => setItemFormMode('closed')} aria-label="關閉項目表單" className="control hover:bg-slate-200"><X size={16} className="text-slate-400"/></button>
+                <Sheet label={itemFormMode === 'add' ? '新增項目' : '編輯項目'} onClose={() => setItemFormMode('closed')}>
+                    <div className="sheet-head">
+                        <h2>{itemFormMode === 'add' ? '新增項目' : '編輯項目'}</h2>
+                        <button onClick={() => setItemFormMode('closed')} aria-label="關閉項目表單" className="control icon-only"><X size={20} /></button>
                     </div>
-                    <div className="space-y-3">
+                    <div className="sheet-body">
                         <label className="form-field">
                             所屬區域
                             <select value={inventoryData.findIndex(zone => zone.id === formData.zoneId)} onChange={(e) => {
@@ -903,53 +1369,53 @@
                         </div>
                         <label className="form-field">
                             備註 (選填)
-                            <textarea className="resize-y" rows="2" value={formData.note || ''} onChange={(e) => setFormData({...formData, note: e.target.value})} />
+                            <textarea className="resize-y" rows="3" value={formData.note || ''} onChange={(e) => setFormData({...formData, note: e.target.value})} />
                         </label>
-                        <div className={`flex items-center gap-2 rounded-lg border border-dashed p-2 ${isItemDragOver ? 'border-emerald-700 bg-emerald-50' : 'border-slate-300 bg-slate-50'}`}
+                        <div className={`photo-drop ${isItemDragOver ? 'over' : ''}`}
                             onDragOver={handleItemDragOver} onDragLeave={handleItemDragLeave} onDrop={handleItemDrop}>
-                            <span className="w-11 h-11 bg-slate-200 rounded-md flex items-center justify-center overflow-hidden">
-                                {formData.image ? <img src={formData.image} className="w-full h-full object-cover" alt="項目圖片" /> : <ImageIcon size={20} className="text-slate-600" />}
-                            </span>
+                            <span className="photo"><Thumb src={formData.image} alt="項目圖片" /></span>
                             <input type="file" ref={itemFileInputRef} onChange={handleItemImageUpload} accept="image/*" className="hidden" />
-                            <button onClick={() => itemFileInputRef.current.click()} className="control plain-action">上傳圖片</button>
+                            <button onClick={() => itemFileInputRef.current.click()} className="control soft-action"><Upload size={16} /> 上傳圖片</button>
                         </div>
-                        <div className="flex gap-2">
-                            <button onClick={() => setItemFormMode('closed')} className="control flex-1 bg-slate-100 text-slate-700 hover:bg-slate-200">取消</button>
-                            <button onClick={handleSaveItem} className="control primary-action flex-1"><Save size={14} /> 儲存</button>
+                        <div className="flex gap-2 pb-1">
+                            <button onClick={() => setItemFormMode('closed')} className="control soft-action flex-1">取消</button>
+                            <button onClick={handleSaveItem} className="control primary-action flex-1"><Save size={16} /> 儲存</button>
                         </div>
                     </div>
-                </div>
+                </Sheet>
             );
 
             return (
-                <div className="flex flex-col h-full bg-gray-50 text-slate-800 font-sans overflow-hidden">
+                <div className="shell">
                     {zoomedImage && (
-                        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200 cursor-zoom-out" onClick={() => setZoomedImage(null)} onKeyDown={(e) => { if (e.key === 'Escape') setZoomedImage(null); }}>
+                        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 cursor-zoom-out" onClick={() => setZoomedImage(null)} onKeyDown={(e) => { if (e.key === 'Escape') setZoomedImage(null); }}>
                             <div className="relative max-w-full max-h-full flex flex-col items-center justify-center">
-                                <img src={zoomedImage} className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl" alt="放大預覽"/>
-                                <div className="mt-4 flex items-center gap-2 text-white/80 bg-black/50 px-4 py-2 rounded-full text-sm"><span className="text-xs">再次點擊以關閉</span></div>
-                                <button autoFocus aria-label="關閉圖片預覽" className="control absolute top-2 right-2 bg-slate-900 text-white"><X size={24} /></button>
+                                <img src={zoomedImage} className="zoom-image" alt="放大預覽"/>
+                                <p className="mt-3 text-sm">再次點擊以關閉</p>
+                                <button autoFocus aria-label="關閉圖片預覽" className="control icon-only soft-action absolute top-3 right-3"><X size={22} /></button>
                             </div>
                         </div>
                     )}
+                    {itemFormMode !== 'closed' && renderItemForm()}
 
-                    <header className="toolbar shrink-0">
-                        <div className="flex min-w-0 items-center gap-2">
-                            <div className="brand-icon" aria-hidden="true"><Package size={18} /></div>
+                    <header className="toolbar">
+                        <h1 className="brand justify-self-start">
                             {isEditingTitle ? (
-                                <input autoFocus aria-label="系統名稱" className="w-full min-w-0 bg-transparent border-b border-emerald-300 font-bold"
+                                <span className="brand-face"><input autoFocus aria-label="系統名稱" className="w-full"
                                     value={appTitle} onChange={(e) => setAppTitle(e.target.value)} onBlur={() => setIsEditingTitle(false)}
-                                    onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+                                    onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /></span>
                             ) : (
-                                <h1 className="min-w-0 font-bold sm:text-lg">
-                                    <button className="flex min-h-[44px] max-w-full items-center gap-1.5 text-left" title="編輯系統名稱" onClick={() => setIsEditingTitle(true)}>
-                                        <span className="truncate">{appTitle}</span><Pencil size={13} className="shrink-0 text-emerald-200" />
-                                    </button>
-                                </h1>
+                                <button className="brand-face" title="編輯系統名稱" onClick={() => setIsEditingTitle(true)}>
+                                    <span className="truncate pr-1">{appTitle}</span><Pencil size={14} className="shrink-0" />
+                                </button>
                             )}
-                        </div>
+                        </h1>
+                        <nav className="mode-switch segment" aria-label="顯示模式">
+                            <button className="control" aria-pressed={viewMode === 'map'} onClick={() => changeViewMode('map')}><MapIcon size={18} /> 大地圖</button>
+                            <button className="control" aria-pressed={viewMode === 'list'} onClick={() => changeViewMode('list')}><ListTree size={18} /> 樹狀清單</button>
+                        </nav>
                         <div className="toolbar-search">
-                            <Search size={18} className="ml-3 shrink-0 text-emerald-200" aria-hidden="true" />
+                            <Search size={18} className="ml-4 shrink-0" aria-hidden="true" />
                             <input type="search" aria-label="搜尋區域、財產名稱或編號" placeholder="搜尋區域、財產名稱或編號"
                                 className="min-w-0 flex-1 bg-transparent px-2 min-h-[44px]" value={searchTerm}
                                 onChange={(e) => {
@@ -957,61 +1423,76 @@
                                     setSearchTerm(e.target.value);
                                     setIsSidebarOpen(true);
                                 }} />
-                            {searchTerm && <button className="control text-white" onClick={resetInventoryView} aria-label="清除搜尋"><X size={18} /></button>}
+                            {searchTerm && <button className="control icon-only" onClick={resetInventoryView} aria-label="清除搜尋"><X size={18} /></button>}
                         </div>
-                        <div className="toolbar-actions row-start-1 col-start-2 min-[800px]:col-start-3">
-                            <button className="control" aria-expanded={isSidebarOpen} aria-controls="inventory-panel"
-                                onClick={() => setIsSidebarOpen(!isSidebarOpen)}><Menu size={16} className="hidden sm:block" />區域清單</button>
-                            <details ref={toolsRef} className="tool-menu" onKeyDown={(event) => {
-                                if (event.key === 'Escape' && toolsRef.current.open) runTool(() => {});
-                            }}>
-                                <summary className="control">工具</summary>
-                                <div className="tool-popover">
-                                    {!isEditing && <>
-                                        <button className="control" onClick={() => runTool(startMapEditing)}><Edit3 size={16} /> 編輯地圖</button>
-                                        <button className="control" onClick={() => runTool(() => fileInputRef.current.click())}><Upload size={16} /> 更換地圖</button>
-                                    </>}
-                                    <button className="control" onClick={() => runTool(() => dataInputRef.current.click())}><FileJson size={16} /> 匯入</button>
-                                    <button className="control" onClick={() => runTool(handleExportData)}><Download size={16} /> 匯出</button>
-                                </div>
-                            </details>
-                            <input type="file" ref={dataInputRef} onChange={handleImportData} accept=".json" className="hidden" />
-                            <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" />
-                        </div>
+                        <details ref={toolsRef} className="tool-menu" onKeyDown={(event) => {
+                            if (event.key === 'Escape' && toolsRef.current.open) runTool(() => {});
+                        }}>
+                            <summary className="control soft-action"><Menu size={16} /> 工具</summary>
+                            <div className="tool-popover">
+                                <button className="control" onClick={() => runTool(() => dataInputRef.current.click())}><FileJson size={16} /> 匯入</button>
+                                <button className="control" onClick={() => runTool(handleExportData)}><Download size={16} /> 匯出</button>
+                                {!isEditing && <>
+                                    <button className="control" onClick={() => runTool(startMapEditing)}><Edit3 size={16} /> 編輯地圖</button>
+                                    <button className="control" onClick={() => runTool(() => fileInputRef.current.click())}><Upload size={16} /> 更換地圖</button>
+                                </>}
+                            </div>
+                        </details>
+                        <input type="file" ref={dataInputRef} onChange={handleImportData} accept=".json" className="hidden" />
+                        <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" />
                     </header>
 
-                    <div className="workspace overflow-hidden">
+                    <main ref={treeRef} className="tree-view halftone" hidden={viewMode !== 'list'} aria-label="樹狀清單">
+                        <div className="tree-inner">
+                            <div className="tree-tools">
+                                <div className="summary">
+                                    <p className="summary-line" aria-live="polite">
+                                        <span><b>{searchQuery ? resultCount : totalItems}</b>{searchQuery ? '筆結果' : '項財產'}</span>
+                                        {!searchQuery && <span>{inventoryData.length} 個區域</span>}
+                                        {!searchQuery && attentionCount > 0 && <span className="attention">{attentionCount} 項需注意</span>}
+                                    </p>
+                                    {!searchQuery && <div className="meter" aria-hidden="true">
+                                        {inventoryData.map(zone => <i key={JSON.stringify(zone.id)} className={zone.items.length ? '' : 'none'}
+                                            style={{ flex: Math.max(zone.items.length, 1), '--hot-share': `${zone.items.filter(needsAttention).length / Math.max(zone.items.length, 1) * 100}%` }} />)}
+                                    </div>}
+                                </div>
+                                {searchResults.length > 0 && <button className="control soft-action" onClick={toggleAllZones}>{allZonesOpen ? '全部收合' : '全部展開'}</button>}
+                                <div className="segment" role="group" aria-label="項目顯示方式">
+                                    <button className="control" aria-pressed={itemView === 'detail'} onClick={() => changeItemView('detail')}><Menu size={16} /> 詳細</button>
+                                    <button className="control" aria-pressed={itemView === 'gallery'} onClick={() => changeItemView('gallery')}><Grid size={16} /> 圖片</button>
+                                </div>
+                            </div>
+                            {searchResults.length > 0 ? searchResults.map(renderBranch)
+                                : <div className="zone-branch">{renderEmpty(searchQuery ? NO_RESULT : '尚無區域。可匯入資料，或在編輯地圖時新增區域。')}</div>}
+                        </div>
+                    </main>
+
+                    <div className="workspace" hidden={viewMode !== 'map'}>
                         <section className="map-workspace flex flex-col" aria-label="廠區地圖">
                             {isEditing && (
-                                <div className="map-edit-tools flex flex-wrap shrink-0 items-center gap-1 px-2 py-1">
-                                    <button onClick={() => setIsEditing(false)} className="control bg-amber-200 text-amber-950"><Save size={16} /> 完成編輯</button>
-                                    <button onClick={handleAddZone} className="control primary-action"><Plus size={16} /> 新增區域</button>
-                                    <label className="flex min-h-[44px] items-center gap-1 px-1 text-sm">
-                                        標示大小 <input type="range" min="24" max="72" value={markerSize} onChange={(e) => setMarkerSize(Number(e.target.value))} className="w-14 sm:w-24 accent-emerald-700" />
+                                <div className="map-edit-tools flex flex-wrap shrink-0 items-center gap-2 px-3 pt-3 pb-2">
+                                    <button onClick={() => setIsEditing(false)} className="control"><Save size={16} /> 完成編輯</button>
+                                    <button onClick={handleAddZone} className="control"><Plus size={16} /> 新增區域</button>
+                                    <label className="flex min-h-[44px] items-center gap-2 px-1 text-sm font-bold">
+                                        標示大小 <input type="range" min="24" max="72" value={markerSize} onChange={(e) => setMarkerSize(Number(e.target.value))} className="w-20 sm:w-28 accent-[#0a0a0b]" />
                                     </label>
                                 </div>
                             )}
-                            <main
+                            <div
                                 ref={mapContainerRef}
-                                className="map-viewport flex-1 min-h-0 relative overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing"
+                                className="map-viewport halftone flex-1 min-h-0 relative overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing"
                                 onMouseDown={handleMapMouseDown}
                                 onMouseMove={handleMapMouseMove}
                                 onMouseUp={handleMapMouseUp}
                                 onMouseLeave={handleMapMouseUp}
                             >
-                                <div
-                                    ref={mapRef}
-                                    className={`
-                                        relative inline-block max-w-full shadow-2xl origin-center map-container
-                                        ${isEditing ? 'ring-4 ring-yellow-400 ring-opacity-50' : ''}
-                                    `}
-                                >
+                                <div ref={mapRef} className={`relative inline-block max-w-full origin-center map-container ${isEditing ? 'editing' : ''}`}>
                                     {failedMapImage === mapImage ? (
                                         <div className="map-placeholder">
-                                            <span className="rounded bg-white px-2 py-1 text-sm text-slate-700">地圖無法載入</span>
+                                            <span className="tag">地圖無法載入</span>
                                         </div>
                                     ) : (
-                                        <img src={mapImage} alt="廠區平面圖" className="map-image bg-slate-100 select-none"
+                                        <img src={mapImage} alt="廠區平面圖" className="map-image select-none"
                                             draggable="false" onError={() => setFailedMapImage(mapImage)} />
                                     )}
 
@@ -1032,117 +1513,90 @@
                                         >
                                             <span style={{ transform: 'scale(var(--map-scale-inverse, 1))' }}
                                                 className="relative grid min-h-[44px] min-w-[44px] place-items-center">
-                                                <span className="relative block" style={{ width: markerSize, height: markerSize }}>
+                                                <span className="relative block" style={{ width: markerSize, height: markerSize, fontSize: markerSize * 0.5 }}>
                                                     {!isEditing && <span className={`pointer-events-none absolute inset-0 rounded-full animate-ping-small ${zone.color}`} />}
-                                                    <span className={`relative flex h-full w-full items-center justify-center rounded-full shadow-lg border-2 border-white text-white ${zone.color} ${activeZone?.id === zone.id ? 'ring-2 ring-blue-700 ring-offset-2' : ''}`}>
-                                                        <MapPin size={markerSize * 0.5} fill="currentColor" />
-                                                    </span>
+                                                    <ZoneNumber zone={zone} number={zoneNumber(zone)} />
                                                 </span>
-                                                {(!isEditing || activeZone?.id === zone.id) && (
-                                                    <span className="absolute top-full mt-0.5 max-w-36 truncate rounded bg-slate-900/90 px-2 py-0.5 text-xs font-medium text-white">
-                                                        {zone.name}
-                                                    </span>
-                                                )}
+                                                {(!isEditing || activeZone?.id === zone.id) && <span className="map-label">{zone.name}</span>}
                                             </span>
                                         </button>
                                     ))}
                                 </div>
 
-                                <div className="absolute bottom-2 right-2 z-30 flex gap-0.5 p-0.5 map-zoom ui-interactive"
-                                    onMouseDown={(e) => e.stopPropagation()}>
-                                    <button className="control" aria-label="放大地圖" onClick={() => zoomMap(1.25)}><ZoomIn size={20} /></button>
-                                    <button className="control" aria-label="縮小地圖" onClick={() => zoomMap(.8)}><ZoomOut size={20} /></button>
+                                {!isSidebarOpen && (
+                                    <div className="map-float left-3 ui-interactive" onMouseDown={(e) => e.stopPropagation()}>
+                                        <button className="control" onClick={() => setIsSidebarOpen(true)}><Menu size={16} /> 區域清單</button>
+                                    </div>
+                                )}
+                                <div className="map-float right-3 ui-interactive" onMouseDown={(e) => e.stopPropagation()}>
+                                    <button className="control icon-only" aria-label="放大地圖" onClick={() => zoomMap(1.25)}><ZoomIn size={20} /></button>
+                                    <button className="control icon-only" aria-label="縮小地圖" onClick={() => zoomMap(.8)}><ZoomOut size={20} /></button>
                                     <button className="control" onClick={resetMapView}>重設</button>
                                 </div>
-                            </main>
+                            </div>
                         </section>
 
-                        {isSidebarOpen && <aside id="inventory-panel" aria-label="庫存清單"
+                        {isSidebarOpen && <aside id="inventory-panel" aria-label="區域清單"
                             className="inventory-panel flex flex-col overflow-hidden">
                             <div className="panel-header">
                                 <div className="flex items-center justify-between gap-1">
                                     {activeZone ? (
-                                        <button className="control plain-action" onClick={resetInventoryView}><span aria-hidden="true">‹</span> 返回區域清單</button>
+                                        <button className="control" onClick={resetInventoryView}><span aria-hidden="true">‹</span> 返回區域清單</button>
                                     ) : (
-                                        <div className="min-w-0 px-1">
-                                            <h2 className="font-bold text-slate-900">{searchQuery ? '搜尋結果' : '區域清單'}</h2>
-                                            <p aria-live="polite" className="text-xs text-slate-600">{searchQuery ? `找到 ${displayItems.length} 筆結果` : `共 ${inventoryData.length} 個區域`}</p>
+                                        <div className="min-w-0 px-2">
+                                            <h2 className="text-lg">{searchQuery ? '搜尋結果' : '區域清單'}</h2>
+                                            <p aria-live="polite" className="text-xs">{searchQuery ? `找到 ${resultCount} 筆結果` : `共 ${inventoryData.length} 個區域`}</p>
                                         </div>
                                     )}
-                                    <button onClick={() => setIsSidebarOpen(false)} aria-label="關閉清單" className="control text-slate-600 hover:bg-slate-100"><X size={20} /></button>
+                                    <button onClick={() => setIsSidebarOpen(false)} aria-label="關閉清單" className="control icon-only"><X size={20} /></button>
                                 </div>
                                 {activeZone && (
-                                    <div className="flex items-center justify-between gap-2 px-1 pb-0.5">
+                                    <div className="flex items-center justify-between gap-2 px-2 pb-1.5">
                                         <div className="min-w-0">
-                                            <h2 className="truncate text-lg font-bold text-slate-900" title={activeZone.name}>{activeZone.name}</h2>
-                                            <p className="text-xs text-slate-600">{activeZone.items.length} 項財產</p>
+                                            <h2 className="truncate text-lg" title={activeZone.name}>{activeZone.name}</h2>
+                                            <p className="text-xs">{activeZone.items.length} 項財產</p>
                                         </div>
-                                        {itemFormMode === 'closed' && !isEditing && (
-                                            <button onClick={openAddMode} className="control primary-action shrink-0"><Plus size={16} /> 新增項目</button>
-                                        )}
+                                        {!isEditing && <button onClick={() => openAddMode(activeZone.id)} className="control primary-action shrink-0"><Plus size={16} /> 新增項目</button>}
                                     </div>
                                 )}
                             </div>
 
-                            <div ref={panelScrollRef} className="panel-scroll flex-1 overflow-y-auto">
-                                <div className="px-3 py-2 sm:px-4">
-                                    {activeZone?.description && <p className="mb-2 break-words text-sm text-slate-600">{activeZone.description}</p>}
-                                    {isEditing && activeZone && (
-                                        <div className="inventory-form p-3 mb-3 space-y-2">
-                                            <div className="flex items-center gap-2 text-amber-900 font-bold text-sm"><Edit3 size={12}/> 編輯區域</div>
-                                            <label className="form-field">
-                                                區域名稱
-                                                <input type="text" value={activeZone.name} onChange={(e) => handleUpdateZone('name', e.target.value)} />
-                                            </label>
-                                            <div className="grid grid-cols-8 gap-2 mt-2">
-                                                {['bg-red-500', 'bg-orange-500', 'bg-amber-500', 'bg-yellow-500', 'bg-lime-500', 'bg-green-500', 'bg-emerald-500', 'bg-teal-500', 'bg-cyan-500', 'bg-sky-500', 'bg-blue-500', 'bg-indigo-500', 'bg-violet-500', 'bg-purple-500', 'bg-fuchsia-500', 'bg-pink-500', 'bg-rose-500', 'bg-slate-500', 'bg-gray-500', 'bg-zinc-500', 'bg-neutral-500', 'bg-stone-500', 'bg-red-700', 'bg-orange-700', 'bg-green-700', 'bg-blue-700', 'bg-purple-700', 'bg-pink-700', 'bg-gray-700', 'bg-red-400', 'bg-blue-400', 'bg-green-400'].map((c, index) => (
-                                                    <button key={c} aria-label={`標示顏色 ${index + 1}`} aria-pressed={activeZone.color === c} onClick={() => handleUpdateZone('color', c)} className={`min-h-[32px] aspect-square rounded-lg ${c} ${activeZone.color === c ? 'ring-2 ring-offset-1 ring-slate-600 scale-110' : 'hover:scale-110'} transition-transform shadow-sm`} />
-                                                ))}
-                                            </div>
-                                            <button onClick={handleDeleteZone} className="control w-full mt-2 bg-red-50 text-red-800 border border-red-200 hover:bg-red-100"><Trash2 size={12} /> 刪除此區域</button>
+                            <div ref={panelScrollRef} className="panel-scroll flex-1 overflow-y-auto p-3">
+                                {activeZone && zoneDescription(activeZone) && <p className="mb-2 break-words text-sm">{zoneDescription(activeZone)}</p>}
+                                {isEditing && activeZone && (
+                                    <div className="zone-form">
+                                        <h3 className="flex items-center gap-2 text-sm"><Edit3 size={14}/> 編輯區域</h3>
+                                        <label className="form-field">
+                                            區域名稱
+                                            <input type="text" value={activeZone.name} onChange={(e) => handleUpdateZone('name', e.target.value)} />
+                                        </label>
+                                        <div className="grid grid-cols-8 gap-2">
+                                            {ZONE_COLORS.map((c, index) => (
+                                                <button key={c} aria-label={`標示顏色 ${index + 1}`} aria-pressed={activeZone.color === c} onClick={() => handleUpdateZone('color', c)} className={`swatch ${c}`} />
+                                            ))}
                                         </div>
-                                    )}
-                                    {activeZone && itemFormMode === 'add' && <div className="mb-3">{renderItemForm()}</div>}
-                                    <div className="space-y-2">
-                                        {displayItems.length > 0 ? displayItems.map((item) => (
-                                            <React.Fragment key={JSON.stringify([item.type, item.zoneId, item.id])}>
-                                                {item.type === 'zone' ? (
-                                                    <button type="button" onClick={() => openZone(item.id)}
-                                                        className="zone-row w-full p-2.5 flex gap-2.5 items-center text-left">
-                                                        <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 text-white ${item.color || "bg-slate-500"}`}>
-                                                            <MapPin size={20} />
-                                                        </span>
-                                                        <span className="min-w-0 flex-1 break-words">
-                                                            <span className="block font-bold text-slate-800">{item.name}</span>
-                                                            {item.description && <span className="block text-sm text-slate-600">{item.description}</span>}
-                                                        </span>
-                                                        <span className="zone-count shrink-0 text-xs">{item.items.length} 項</span>
-                                                    </button>
-                                                ) : (
-                                                    itemFormMode === 'edit' && originalItemId === item.id && originalZoneId === (activeZone?.id ?? item.zoneId) ? (
-                                                        renderItemForm()
-                                                    ) : (
-                                                        <div className="inventory-card p-2 flex gap-2 items-start">
-                                                            <button className="w-11 h-11 bg-slate-100 rounded-lg overflow-hidden shrink-0 border cursor-zoom-in" onClick={() => setZoomedImage(item.image)} aria-label={`放大 ${item.name} 的圖片`}>
-                                                                <img src={item.image} className="w-full h-full object-cover" alt={item.name} />
-                                                            </button>
-                                                            <div className="flex-1 min-w-0 pt-0.5">
-                                                                <h3 className="font-bold text-slate-800 break-words text-sm">{item.name}</h3><p className="text-xs text-slate-600 font-mono mb-1 break-all">{item.id}</p>
-                                                                <div className="flex flex-wrap items-center gap-1 mb-1">
-                                                                    <span className="zone-count text-xs">{item.quantity} {item.unit}</span>
-                                                                    <StatusBadge status={item.status} />
-                                                                    {item.zoneName && <button className="min-h-[44px] text-xs plain-action rounded px-1 flex items-center gap-1 break-all" onClick={() => openZone(item.zoneId)}><MapPin size={12} className="shrink-0" /> {item.zoneName}</button>}
-                                                                </div>
-                                                                {item.note && <p className="text-xs text-slate-600 mt-1 break-words whitespace-pre-wrap border-t pt-1">{item.note}</p>}
-                                                            </div>
-                                                            <div className="flex shrink-0 flex-col"><button aria-label={`編輯 ${item.name}`} onClick={() => openEditMode(item)} className="control plain-action"><Pencil size={16} /></button><button aria-label={`刪除 ${item.name}`} onClick={() => handleDeleteItem(item.id, item.zoneId)} className="control text-slate-600 hover:text-red-700"><Trash2 size={16} /></button></div>
-                                                        </div>
-                                                    )
-                                                )}
-                                            </React.Fragment>
-                                        )) : <div className="text-center py-8 text-slate-400"><Package size={32} className="mx-auto mb-2 opacity-20" /><p role="status" className="text-sm text-slate-600">{searchQuery ? "找不到符合的區域或財產，請試試其他關鍵字。" : activeZone ? "此區域尚無項目。" : "尚無區域。可匯入資料，或在編輯地圖時新增區域。"}</p></div>}
+                                        <button onClick={handleDeleteZone} className="control danger-action w-full"><Trash2 size={14} /> 刪除此區域</button>
                                     </div>
-                                </div>
+                                )}
+                                {activeZone ? (
+                                    activeZone.items.length > 0
+                                        ? <div className="detail-wrap"><div className="detail-list">{activeZone.items.map(item => renderDetail(activeZone, item))}</div></div>
+                                        : renderEmpty('此區域尚無項目。')
+                                ) : searchResults.length > 0 ? (
+                                    <div className="panel-list">
+                                        {searchResults.map(({ zone, nameMatched, items }) => <React.Fragment key={JSON.stringify(zone.id)}>
+                                            {nameMatched && <button type="button" onClick={() => openZone(zone.id)} className="zone-row">
+                                                <ZoneNumber zone={zone} number={zoneNumber(zone)} />
+                                                <span className="min-w-0 flex-1 break-words">
+                                                    <span className="block">{zone.name}</span>
+                                                    {zoneDescription(zone) && <span className="block text-sm">{zoneDescription(zone)}</span>}
+                                                </span>
+                                                <span className="tag shrink-0">{zone.items.length} 項</span>
+                                            </button>}
+                                            {items.map(item => renderDetail(zone, item, true))}
+                                        </React.Fragment>)}
+                                    </div>
+                                ) : renderEmpty(searchQuery ? NO_RESULT : '尚無區域。可匯入資料，或在編輯地圖時新增區域。')}
                             </div>
                         </aside>}
                     </div>
