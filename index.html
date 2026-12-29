@@ -420,6 +420,9 @@
         .panel-tools .segment { flex: 1; }
         .panel-tools .control { padding-inline: .5rem; }
         .tree-switches { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .count-tools { display: flex; gap: .5rem; }
+        .panel-scroll > .count-tools { margin-bottom: .75rem; }
+        .panel-scroll > .count-tools .control { flex: 1; padding-inline: .5rem; }
         .gallery-card {
             position: relative;
             display: flex;
@@ -532,6 +535,8 @@
             .count-bar .segment svg { display: none; }
             .count-bar .segment .control { padding-inline: .625rem; }
             .tree-switches { flex: 1 1 100%; }
+            .tree-switches .count-tools { flex: 1 1 100%; }
+            .tree-switches .count-tools .control { flex: 1; padding-inline: .5rem; }
             .tree-tools .segment { flex: 1; }
             .sheet-body { padding-inline: 1rem; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
         }
@@ -571,7 +576,7 @@
         }
         @media (min-width: 600px) and (orientation: landscape) {
             .workspace { flex-direction: row; }
-            .inventory-panel { --panel-width: clamp(18rem, 32vw, 28rem); flex: 0 0 var(--panel-width); border-radius: 0; }
+            .inventory-panel { --panel-width: clamp(20.5rem, 32vw, 28rem); flex: 0 0 var(--panel-width); border-radius: 0; }
             .inventory-panel[data-phase="entering"] { animation-name: panel-side-in; }
             .inventory-panel[data-phase="leaving"] { animation-name: panel-side-out; }
             @keyframes panel-side-in { from { margin-right: calc(-1 * var(--panel-width)); } }
@@ -653,15 +658,25 @@
         }
         @keyframes stamp { from { opacity: 0; transform: scale(2.2) rotate(-14deg); } }
         .state-badge.cjk { font-size: .9375rem; letter-spacing: 0; }
-        @media (max-width: 379px) {
+        /* 依該列實際寬度縮小標籤，名稱和進度才不會折行 */
+        .branch-head, .zone-row { container: zone-row / inline-size; }
+        @container zone-row (max-width: 400px) {
             .state-badge.cjk { padding-inline: .5rem; font-size: .8125rem; }
             .state-badge.cjk svg { display: none; }
+        }
+        @container zone-row (max-width: 330px) {
+            .branch-name { font-size: 1rem; }
+            .state-badge.cjk { padding-inline: .375rem; font-size: .75rem; }
+        }
+        @container zone-row (max-width: 285px) {
+            .zone-row .zone-no { width: 2.25rem; height: 2.25rem; margin-right: -.25rem; font-size: 1.0625rem; }
+            .zone-row .state-badge { margin-left: -.375rem; }
+            .zone-row .block { font-size: .9375rem; }
         }
         .state-badge[data-zone-state="todo"] { padding-inline: .625rem; background: none; box-shadow: inset 0 0 0 2px var(--field); color: var(--grey); font-size: .8125rem; font-style: normal; animation: none; }
         .open .branch-title .state-badge:not([data-zone-state="error"]) { background: var(--bg); color: var(--st); }
         .zone-branch[data-zone-state]:not(.open, [data-zone-state="todo"]) .branch-head, .zone-row[data-zone-state]:not([data-zone-state="todo"]) { box-shadow: inset 0 0 0 2px var(--st); }
         .count-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; padding-top: .25rem; }
-        .tag-issue, .open .branch-title .tag-issue { background: var(--hot); color: var(--bg); }
         .panel-scroll, .tree-view { overflow-x: hidden; } /* 蓋章動畫放大時不要冒出橫向捲軸 */
         .map-marker { --mark-min: 38px; }
         .map-container[data-dense="true"] .map-marker { --mark-min: 28px; }
@@ -1037,9 +1052,9 @@
         const countStateOf = ({ total, done, issue }) => done < total ? (issue ? 'issue' : 'todo') : (issue ? 'done-issue' : 'clear');
         // 「異常區域」不論盤點結果一律是 ERROR
         const isErrorZone = (zone) => String(zone.name ?? '').includes('異常區域');
-        const StateBadge = ({ state }) => {
+        const StateBadge = ({ state, issue }) => {
             const { text, cjk, icon: Icon } = ZONE_STATE[state] ?? {};
-            return text ? <span className={`state-badge ${cjk ? 'cjk' : ''}`} data-zone-state={state}>{Icon && <Icon size={18} strokeWidth={cjk ? 3 : 4} aria-hidden="true" />}{text}</span> : null;
+            return text ? <span className={`state-badge ${cjk ? 'cjk' : ''}`} data-zone-state={state}>{Icon && <Icon size={18} strokeWidth={cjk ? 3 : 4} aria-hidden="true" />}{issue ? text.replace('有問題', `${issue}項有問題`) : text}</span> : null;
         };
         const ZoneNumber = ({ zone, number }) => <span className={`zone-no relative ${zone.color || 'bg-slate-500'}`}><b>{number}</b></span>;
 
@@ -1758,7 +1773,8 @@
                 else if (stocktake) enterCounting();
                 else startStocktake();
             };
-            const restartStocktake = () => ask(`要清除目前 ${countSum.done} 項盤點紀錄，重新開始嗎？清除後無法復原，需要保留請先匯出結果。`, '清除並重新盤點', startStocktake);
+            const recordCount = Object.values(stocktake?.entries ?? {}).filter(entry => entry.state).length;
+            const clearStocktake = () => ask(`要清空這台裝置上的 ${recordCount} 項盤點紀錄嗎？\n財產資料不受影響。清空後無法復原，需要保留請先到「盤點結果」匯出。`, '清空', startStocktake);
             const updateEntry = (key, change) => setStocktake(prev => {
                 const entry = prev.entries[key] ?? { state: '', note: '' };
                 return { ...prev, entries: { ...prev.entries, [key]: { ...entry, ...change(entry), at: Date.now() } } };
@@ -1783,7 +1799,7 @@
             };
             const applyStocktakeFile = (parsed) => {
                 const incoming = parsed?.kind === STOCKTAKE_KIND ? parseStocktake(parsed.stocktake) : null;
-                if (!incoming) { tell('匯入失敗：請選擇從盤點模式匯出的結果檔。'); return; }
+                if (!incoming) { tell('匯入失敗：請選擇從盤點模式匯出的盤點紀錄。'); return; }
                 const known = new Set(inventoryData.flatMap(zone => zone.items.map(item => itemKey(zone, item))));
                 const marked = Object.keys(incoming.entries).filter(key => incoming.entries[key].state);
                 const missing = marked.filter(key => !known.has(key)).length;
@@ -1797,12 +1813,11 @@
                     enterCounting();
                     tell(`${verb} ${marked.length} 項盤點紀錄。${missing ? `\n其中 ${missing} 項在目前的資料裡找不到，不會顯示。` : ''}`);
                 };
-                const hasRecords = stocktake && Object.values(stocktake.entries).some(entry => entry.state);
                 // 同一次盤點一律合併：就算勾選全取消了，也要保留「取消」這個較新的動作
                 if (stocktake?.id === incoming.id) use(mergeStocktakes(stocktake, incoming), '已合併');
-                else if (!hasRecords) use(incoming, '已匯入');
+                else if (recordCount === 0) use(incoming, '已匯入');
                 else setNotice({
-                    text: `這台裝置已有 ${countSum.done} 項盤點紀錄，匯入的是另一次盤點（${new Date(incoming.startedAt).toLocaleDateString('zh-TW')}，${marked.length} 項）。\n取代會清掉這台的紀錄；合併時同一項以較新的為準。`,
+                    text: `這台裝置已有 ${recordCount} 項盤點紀錄，匯入的是另一次盤點（${new Date(incoming.startedAt).toLocaleDateString('zh-TW')}，${marked.length} 項）。\n取代會清掉這台的紀錄；合併時同一項以較新的為準。`,
                     choices: [
                         { text: '合併', run: () => use(mergeStocktakes(stocktake, incoming), '已合併') },
                         { text: '取代', danger: true, run: () => use(incoming, '已匯入') },
@@ -1829,7 +1844,7 @@
                 } catch {
                     if (stocktake && !storageWarned.current) {
                         storageWarned.current = true;
-                        tell('這個瀏覽器無法自動暫存盤點紀錄，離開頁面前請先匯出結果。');
+                        tell('這個瀏覽器無法自動暫存盤點紀錄，離開頁面前請先匯出盤點紀錄。');
                     }
                 }
             }, [stocktake]);
@@ -1860,18 +1875,22 @@
                 const sum = sumUp([zone]);
                 return sum.total ? countStateOf(sum) : undefined;
             };
-            const renderCountTags = (zone) => {
+            const renderCountTag = (zone) => {
                 const { done, total, issue } = sumUp([zone]);
-                return <>
-                    <span className="tag">{total ? `${done} / ${total} 已盤` : '沒有要盤的項目'}</span>
-                    {issue > 0 && <span className="tag tag-issue">{issue} 項有問題</span>}
-                </>;
+                // ERROR 標籤放不下數字，寫在這裡
+                const extra = issue > 0 && isErrorZone(zone) ? `・${issue}項有問題` : '';
+                return <span className="tag">{total ? `${done} / ${total} 已盤${extra}` : '沒有要盤的項目'}</span>;
             };
+            const renderZoneBadge = (zone) => <StateBadge state={zoneState(zone)} issue={counting && sumUp([zone]).issue} />;
             const emptyText = { todo: '這裡都盤完了。', issue: '這裡目前沒有有問題的項目。' }[countFilter] ?? null;
             const isMarked = (zone) => !['todo', undefined].includes(zoneState(zone));
             const markerClass = (zone) => isMarked(zone) ? 'marked' : counting && sumUp([zone]).total === 0 ? 'count-out' : '';
             const markerFace = (zone) => ({ 'done-issue': <Check strokeWidth="4.5" />, clear: <Check strokeWidth="4.5" />, error: <X strokeWidth="4.5" /> })[zoneState(zone)] ?? zoneNumber(zone);
             const shownSize = (zone) => isMarked(zone) ? `max(var(--mark-min), ${markerSize * 1.25}px)` : `${markerSize}px`;
+            const countTools = <>
+                <button className="control soft-action" onClick={() => stocktakeInputRef.current.click()}><FileJson size={16} /> 匯入盤點紀錄</button>
+                <button className="control danger-action" disabled={recordCount === 0} onClick={clearStocktake}><Trash2 size={16} /> 清空盤點紀錄</button>
+            </>;
             const renderCountResult = () => {
                 const issues = countRows().filter(({ key }) => countState(key) === 'issue');
                 return (
@@ -1891,11 +1910,10 @@
                             </ul>}
                             <div className="count-actions">
                                 <button className="control primary-action" onClick={exportReport}><Download size={16} /> 匯出 Excel 報表</button>
-                                <button className="control primary-action" onClick={exportStocktake}><Download size={16} /> 匯出結果檔</button>
-                                <button className="control soft-action" onClick={() => stocktakeInputRef.current.click()}><FileJson size={16} /> 匯入結果檔</button>
-                                <button className="control danger-action" onClick={restartStocktake}><Trash2 size={16} /> 重新盤點</button>
+                                <button className="control primary-action" onClick={exportStocktake}><Download size={16} /> 匯出盤點紀錄</button>
+                                {countTools}
                             </div>
-                            <p className="text-sm">結果檔可以匯入其他裝置接著盤，或合併多人的結果。</p>
+                            <p className="text-sm">匯出的盤點紀錄可以匯入其他裝置接著盤，或合併多人的結果。</p>
                         </div>
                     </Sheet>
                 );
@@ -2027,11 +2045,11 @@
                             <button className="branch-head" aria-expanded={open} aria-controls={open ? bodyId : undefined}
                                 onClick={(e) => toggleZone(zone.id, e.currentTarget.closest('.zone-branch'))}>
                                 <ZoneNumber zone={zone} number={zoneNumber(zone)} />
-                                <span className="branch-name">{zone.name}{counting && <span className="count-tags">{renderCountTags(zone)}</span>}</span>
+                                <span className="branch-name">{zone.name}{counting && <span className="count-tags">{renderCountTag(zone)}</span>}</span>
                                 <span className="flex flex-wrap items-center justify-end gap-1">
                                     {!counting && <>{['warning', 'maintenance'].map(status => countOf(status) > 0 && <StatusBadge key={status} status={status} count={countOf(status)} />)}
                                     <span className="tag">{items.length < zone.items.length ? `${items.length} / ${zone.items.length}` : zone.items.length} 項</span></>}
-                                    <StateBadge state={zoneState(zone)} />
+                                    {renderZoneBadge(zone)}
                                 </span>
                                 <span className="branch-toggle"><ChevronDown size={20} /></span>
                             </button>
@@ -2249,7 +2267,7 @@
                                             style={{ flex: Math.max(zone.items.length, 1), '--hot-share': `${zone.items.filter(needsAttention).length / Math.max(zone.items.length, 1) * 100}%` }} />)}
                                     </div>}
                                 </div>
-                                <div className="tree-switches">{issueSwitch}{itemViewSwitch}</div>
+                                <div className="tree-switches">{counting && <div className="count-tools">{countTools}</div>}{issueSwitch}{itemViewSwitch}</div>
                             </div>
                             {shownBranches.length > 0 ? shownBranches.map(renderBranch)
                                 : <div className="zone-branch">{renderEmpty(emptyText ?? (searchQuery ? NO_RESULT : '尚無區域。可匯入資料，或在編輯地圖時新增區域。'))}</div>}
@@ -2347,11 +2365,12 @@
                                     <div className="flex items-center justify-between gap-2 px-2 pb-1.5">
                                         <div className="min-w-0">
                                             <h2 className="truncate text-lg" title={activeZone.name}>{activeZone.name}</h2>
-                                            <p className="count-tags">{counting ? renderCountTags(activeZone) : <span className="text-xs">{activeZone.items.length} 項財產</span>}<StateBadge state={zoneState(activeZone)} /></p>
+                                            {!counting && <p className="count-tags"><span className="text-xs">{activeZone.items.length} 項財產</span>{renderZoneBadge(activeZone)}</p>}
                                         </div>
                                         {!isEditing && <button onClick={() => openAddMode(activeZone.id)} className="control primary-action shrink-0"><Plus size={16} /> 新增項目</button>}
                                     </div>
                                 )}
+                                {activeZone && counting && <p className="count-tags px-2 pb-1.5">{renderCountTag(activeZone)}{renderZoneBadge(activeZone)}</p>}
                             </div>
 
                             <div ref={panelScrollRef} className="panel-scroll flex-1 overflow-y-auto p-3">
@@ -2371,6 +2390,7 @@
                                         <button onClick={handleDeleteZone} className="control danger-action w-full"><Trash2 size={14} /> 刪除此區域</button>
                                     </div></div></div>
                                 )}</Presence>
+                                {counting && !activeZone && <div className="count-tools">{countTools}</div>}
                                 {(issueSwitch || panelHasItems) && <div className="panel-tools">{issueSwitch}{panelHasItems && itemViewSwitch}</div>}
                                 {activeZone ? (
                                     panelItems.length > 0
@@ -2383,11 +2403,11 @@
                                                 <ZoneNumber zone={zone} number={zoneNumber(zone)} />
                                                 <span className="min-w-0 flex-1 break-words">
                                                     <span className="block">{zone.name}</span>
-                                                    {counting && <span className="count-tags">{renderCountTags(zone)}</span>}
+                                                    {counting && <span className="count-tags">{renderCountTag(zone)}</span>}
                                                     {zoneDescription(zone) && <span className="block text-sm">{zoneDescription(zone)}</span>}
                                                 </span>
                                                 {!counting && <span className="tag shrink-0">{zone.items.length} 項</span>}
-                                                <StateBadge state={zoneState(zone)} />
+                                                {renderZoneBadge(zone)}
                                             </button>}
                                             {items.map(item => (itemView === 'detail' ? renderDetail : renderGalleryCard)(zone, item, true))}
                                         </React.Fragment>)}
