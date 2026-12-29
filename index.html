@@ -414,6 +414,9 @@
         }
         .gallery { display: grid; gap: .625rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.75rem), 1fr)); }
         @container (min-width: 600px) { .gallery { gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); } }
+        .panel-scroll .gallery { grid-template-columns: repeat(auto-fill, minmax(max(7.25rem, min(12rem, 40%)), 1fr)); }
+        .gallery > .zone-row { grid-column: 1 / -1; }
+        .panel-tools { display: grid; margin-bottom: .75rem; }
         .gallery-card {
             position: relative;
             display: flex;
@@ -879,6 +882,7 @@
             const fileInputRef = useRef(null);
             const dataInputRef = useRef(null);
             const toolsRef = useRef(null);
+            const toolsTimer = useRef(null);
             const panelScrollRef = useRef(null);
             const treeRef = useRef(null);
             const [itemFormMode, setItemFormMode] = useState('closed');
@@ -907,7 +911,15 @@
                 const tools = toolsRef.current;
                 if (!tools.open || tools.dataset.phase) return;
                 tools.dataset.phase = 'leaving';
-                setTimeout(() => { tools.open = false; delete tools.dataset.phase; }, MOTION_MS);
+                toolsTimer.current = setTimeout(() => { tools.open = false; delete tools.dataset.phase; }, MOTION_MS);
+            };
+            const handleToolsClick = (e) => {
+                const tools = toolsRef.current;
+                if (!tools.open) return;
+                e.preventDefault();
+                // 收起途中又按一次：改回打開，不要吃掉這一下
+                if (tools.dataset.phase) { clearTimeout(toolsTimer.current); delete tools.dataset.phase; }
+                else closeTools();
             };
             const runTool = (action) => {
                 closeTools();
@@ -1442,12 +1454,13 @@
                     </article>
                 );
             };
-            const renderGalleryCard = (zone, item) => (
+            const renderGalleryCard = (zone, item, showZone) => (
                 <article key={itemKey(zone, item)} className="gallery-card">
                     {renderPhoto(item.image, item.name)}
                     <div className="gallery-info">
                         <h3 className="item-name" title={item.name}>{item.name}</h3>
                         <p className="item-id">{item.id}</p>
+                        {showZone && <button className="control plain-zone" onClick={() => openZone(zone.id)}><MapPin size={14} className="shrink-0" /> {zone.name}</button>}
                         <div className="facts">
                             <span className="tag">{item.quantity} {item.unit}</span>
                             <StatusBadge status={item.status} />
@@ -1456,6 +1469,15 @@
                     <button aria-label={`編輯 ${item.name}`} onClick={() => openEditMode(item, zone.id)} className="control icon-only gallery-edit"><Pencil size={18} /></button>
                 </article>
             );
+            const itemViewSwitch = (
+                <Segment label="項目顯示方式" value={itemView} onChange={changeItemView} options={[
+                    { value: 'detail', text: '詳細', icon: Menu },
+                    { value: 'gallery', text: '圖片', icon: Grid },
+                ]} />
+            );
+            const renderItems = (zone, items) => itemView === 'detail'
+                ? <div className="detail-list">{items.map(item => renderDetail(zone, item))}</div>
+                : <div className="gallery">{items.map(item => renderGalleryCard(zone, item))}</div>;
             const renderEmpty = (text) => (
                 <div className="empty">
                     <Package size={36} />
@@ -1494,8 +1516,7 @@
                                 </div>
                                 <div className="branch-items">
                                     {items.length === 0 ? renderEmpty('此區域尚無項目。')
-                                        : itemView === 'detail' ? <div className="detail-list">{items.map(item => renderDetail(zone, item))}</div>
-                                        : <div className="gallery">{items.map(item => renderGalleryCard(zone, item))}</div>}
+                                        : renderItems(zone, items)}
                                 </div>
                             </div></div></div>
                         )}</Presence>
@@ -1624,7 +1645,7 @@
                         <details ref={toolsRef} className="tool-menu" onKeyDown={(event) => {
                             if (event.key === 'Escape' && toolsRef.current.open) runTool(() => {});
                         }}>
-                            <summary className="control soft-action" aria-label="工具" onClick={(e) => { if (toolsRef.current.open) { e.preventDefault(); closeTools(); } }}><Menu size={16} /> <span className="tool-text">工具</span></summary>
+                            <summary className="control soft-action" aria-label="工具" onClick={handleToolsClick}><Menu size={16} /> <span className="tool-text">工具</span></summary>
                             <div className="tool-popover">
                                 <button className="control" onClick={() => runTool(() => dataInputRef.current.click())}><FileJson size={16} /> 匯入</button>
                                 <button className="control" onClick={() => runTool(handleExportData)}><Download size={16} /> 匯出</button>
@@ -1652,10 +1673,7 @@
                                             style={{ flex: Math.max(zone.items.length, 1), '--hot-share': `${zone.items.filter(needsAttention).length / Math.max(zone.items.length, 1) * 100}%` }} />)}
                                     </div>}
                                 </div>
-                                <Segment label="項目顯示方式" value={itemView} onChange={changeItemView} options={[
-                                    { value: 'detail', text: '詳細', icon: Menu },
-                                    { value: 'gallery', text: '圖片', icon: Grid },
-                                ]} />
+                                {itemViewSwitch}
                             </div>
                             {searchResults.length > 0 ? searchResults.map(renderBranch)
                                 : <div className="zone-branch">{renderEmpty(searchQuery ? NO_RESULT : '尚無區域。可匯入資料，或在編輯地圖時新增區域。')}</div>}
@@ -1773,12 +1791,13 @@
                                         <button onClick={handleDeleteZone} className="control danger-action w-full"><Trash2 size={14} /> 刪除此區域</button>
                                     </div></div></div>
                                 )}</Presence>
+                                {(activeZone ? activeZone.items.length > 0 : searchResults.some(({ items }) => items.length > 0)) && <div className="panel-tools">{itemViewSwitch}</div>}
                                 {activeZone ? (
                                     activeZone.items.length > 0
-                                        ? <div className="detail-wrap"><div className="detail-list">{activeZone.items.map(item => renderDetail(activeZone, item))}</div></div>
+                                        ? <div className="detail-wrap">{renderItems(activeZone, activeZone.items)}</div>
                                         : renderEmpty('此區域尚無項目。')
                                 ) : searchResults.length > 0 ? (
-                                    <div className="panel-list">
+                                    <div className={itemView === 'detail' ? 'panel-list' : 'gallery'}>
                                         {searchResults.map(({ zone, nameMatched, items }) => <React.Fragment key={JSON.stringify(zone.id)}>
                                             {nameMatched && <button type="button" onClick={() => openZone(zone.id)} className="zone-row">
                                                 <ZoneNumber zone={zone} number={zoneNumber(zone)} />
@@ -1788,7 +1807,7 @@
                                                 </span>
                                                 <span className="tag shrink-0">{zone.items.length} 項</span>
                                             </button>}
-                                            {items.map(item => renderDetail(zone, item, true))}
+                                            {items.map(item => (itemView === 'detail' ? renderDetail : renderGalleryCard)(zone, item, true))}
                                         </React.Fragment>)}
                                     </div>
                                 ) : renderEmpty(searchQuery ? NO_RESULT : '尚無區域。可匯入資料，或在編輯地圖時新增區域。')}
