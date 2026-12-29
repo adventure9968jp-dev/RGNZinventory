@@ -176,9 +176,10 @@
             border-radius: 22px;
             box-shadow: 0 10px 30px #000000b3;
             transform-origin: top right;
-            animation: menu-in var(--soft);
         }
-        .tool-menu[data-phase="leaving"] .tool-popover { animation: menu-out var(--soft); pointer-events: none; }
+        /* 要限定 [open]：Safari 會在選單還關著時就把動畫播完 */
+        .tool-menu[open] .tool-popover { animation: menu-in var(--soft); }
+        .tool-menu[open][data-phase="leaving"] .tool-popover { animation: menu-out var(--soft); pointer-events: none; }
         @keyframes menu-in { from { opacity: 0; transform: translateY(-10px) scale(.86); } }
         @keyframes menu-out { to { opacity: 0; transform: translateY(-10px) scale(.86); } }
         .tool-popover .control { width: 100%; justify-content: flex-start; }
@@ -1719,7 +1720,7 @@
 
                                 <Presence>{!isSidebarOpen && (
                                     <div className="map-float left-3 ui-interactive" onMouseDown={(e) => e.stopPropagation()}>
-                                        <button className="control" onClick={() => setIsSidebarOpen(true)}><Menu size={16} /> 區域清單</button>
+                                        <button className="control primary-action" onClick={() => setIsSidebarOpen(true)}><Menu size={16} /> 區域清單</button>
                                     </div>
                                 )}</Presence>
                                 <div className="map-float right-3 ui-interactive" onMouseDown={(e) => e.stopPropagation()}>
@@ -1735,7 +1736,7 @@
                             <div className="panel-header">
                                 <div className="flex items-center justify-between gap-1">
                                     {activeZone ? (
-                                        <button className="control" onClick={resetInventoryView}><span aria-hidden="true">‹</span> 返回區域清單</button>
+                                        <button className="control primary-action" onClick={resetInventoryView}><span aria-hidden="true">‹</span> 返回區域清單</button>
                                     ) : (
                                         <div className="min-w-0 px-2">
                                             <h2 className="text-lg">{searchQuery ? '搜尋結果' : '區域清單'}</h2>
