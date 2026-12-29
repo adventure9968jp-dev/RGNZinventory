@@ -416,7 +416,9 @@
         @container (min-width: 600px) { .gallery { gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); } }
         .panel-scroll .gallery { grid-template-columns: repeat(auto-fill, minmax(max(7.25rem, min(12rem, 40%)), 1fr)); }
         .gallery > .zone-row { grid-column: 1 / -1; }
-        .panel-tools { display: grid; margin-bottom: .75rem; }
+        .panel-tools { display: flex; gap: .5rem; margin-bottom: .75rem; }
+        .panel-tools .segment { flex: 1; }
+        .panel-tools .control { padding-inline: .5rem; }
         .tree-switches { display: flex; flex-wrap: wrap; gap: .5rem; }
         .gallery-card {
             position: relative;
@@ -508,6 +510,17 @@
         /* ---------- 版面：手機直式用底部切換列，較寬時切換鈕併入頂部 ---------- */
         @media (max-width: 599px), (max-width: 767px) and (orientation: portrait) {
             :root { --nav-space: calc(60px + env(safe-area-inset-bottom)); }
+            /* 第一列：名稱、一般／盤點、工具；第二列：搜尋 */
+            .toolbar { display: flex; flex-wrap: wrap; gap: .5rem; }
+            .brand { flex: 1 1 0; font-size: 1.125rem; }
+            .brand-face { gap: .25rem; padding-inline: .25rem 0; }
+            .work-switch { padding: 2px; }
+            .work-switch .control { padding-inline: .75rem; }
+            .work-switch svg, .tool-text { display: none; }
+            .tool-menu { order: 1; }
+            .tool-menu summary { width: 44px; padding: 0; }
+            .toolbar-search { order: 2; flex: 1 1 calc(100% - 7rem); }
+            .fold-tools { order: 3; }
             .sheet:not(.notice) { width: 100%; margin: auto 0 0; border-width: 2px 0 0; border-radius: 28px 28px 0 0; }
             .sheet:not(.notice)[data-phase="entering"] { animation-name: rise-in; }
             .sheet:not(.notice)[data-phase="leaving"] { animation-name: rise-out; }
@@ -524,19 +537,23 @@
         }
         @media (min-width: 768px), (min-width: 600px) and (orientation: landscape) {
             .toolbar {
-                grid-template-columns: minmax(0, auto) auto minmax(8rem, 1fr) auto;
+                grid-template-columns: minmax(0, auto) auto auto minmax(8rem, 1fr) auto;
                 gap: .75rem;
                 padding: calc(.625rem + env(safe-area-inset-top)) clamp(.75rem, 2vw, 1.5rem) .625rem;
             }
-            .toolbar .toolbar-search { grid-column: 3; grid-row: 1; justify-self: end; width: 100%; max-width: 30rem; }
-            .toolbar.listing { grid-template-columns: minmax(0, auto) auto minmax(8rem, 1fr) auto auto; }
-            .fold-tools { grid-column: 4; grid-row: 1; }
+            .toolbar .toolbar-search { grid-column: 4; grid-row: 1; justify-self: end; width: 100%; max-width: 30rem; }
+            .toolbar.listing { grid-template-columns: minmax(0, auto) auto auto minmax(8rem, 1fr) auto auto; }
+            .fold-tools { grid-column: 5; grid-row: 1; }
+            .work-switch { grid-column: 3; grid-row: 1; }
             .tool-menu { grid-column: -2; }
             .mode-switch { position: static; grid-column: 2; grid-row: 1; padding: 4px; border-radius: 99px; background: var(--cap); }
         }
         @media (min-width: 600px) and (max-width: 899px) {
             .listing .tool-menu .control:not(.tool-popover *) { padding: 0; }
             .listing .tool-text { display: none; }
+            .toolbar { gap: .5rem; }
+            .toolbar > .segment:not(.fold-tools) svg { display: none; }
+            .toolbar > .segment:not(.fold-tools) .control { padding-inline: .75rem; }
         }
         @media (min-width: 900px) {
             .brand { font-size: 1.5rem; }
@@ -602,8 +619,8 @@
         .check-note { grid-column: 1 / -1; min-height: 4.5rem; padding: .625rem .875rem; border: 2px solid var(--hot); border-radius: 14px; background: var(--bg); color: var(--text); resize: vertical; }
         .check-note::placeholder { color: var(--grey); opacity: 1; }
         .check-note:focus-visible { outline: none; border-color: var(--text); }
-        .check-add { grid-column: 1 / -1; }
-        .gallery-card .check-buttons, .gallery-card .check-note, .gallery-card .check-add { margin: 0 .5rem .5rem; }
+        .check-report { grid-column: 1 / -1; padding: .5rem .875rem; border-radius: 14px; background: var(--bg); color: #ff8a55; font-size: .875rem; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .gallery-card .check-buttons, .gallery-card .check-note, .gallery-card .check-report { margin: 0 .5rem .5rem; }
         .gallery-card .check-buttons { grid-template-columns: repeat(auto-fit, minmax(3.5rem, 1fr)); gap: .375rem; }
         .gallery-card .check-buttons svg { display: none; }
         .gallery-card .check-buttons .control { font-size: .8125rem; }
@@ -672,13 +689,6 @@
             font-size: .8em;
         }
         .map-marker.count-out { opacity: .35; }
-        .count-type { font-size: .9375rem; }
-        .chips { display: flex; flex-wrap: wrap; gap: .375rem; }
-        .chips .control { padding-inline: .875rem; border-color: var(--field); color: var(--grey); }
-        .chips .control[aria-pressed="true"] { border-color: var(--lime); color: var(--lime); }
-        .count-pick { display: flex; align-items: center; gap: .625rem; font-weight: 700; }
-        .count-pick input { width: 6rem; min-height: 46px; padding: .5rem 1rem; border: 2px solid var(--field); border-radius: 99px; background: var(--bg); color: var(--text); text-align: center; }
-        .count-pick input:focus-visible { outline: none; border-color: var(--lime); }
         .count-sums { display: grid; grid-template-columns: repeat(3, 1fr); font-size: .8125rem; font-weight: 700; color: var(--grey); }
         .count-sums b { display: block; font-family: var(--num); font-style: italic; font-size: 2.75rem; line-height: 1.1; color: var(--text); }
         .count-sums .good b { color: var(--lime); }
@@ -829,10 +839,9 @@
             ListTree: (props) => <IconBase d={["M8 5h13", "M13 12h8", "M13 19h8", "M3 5v12a2 2 0 0 0 2 2h4", "M3 12h6"]} {...props} />,
             Check: (props) => <IconBase d="M20 6 9 17l-5-5" {...props} />,
             ClipboardCheck: (props) => <IconBase d={["M9 3h6v4H9z", "M15 5h4v16H5V5h4", "m9 14 2 2 4-4"]} {...props} />,
-            Dice: (props) => <IconBase d={["M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M8.5 8.5h.01", "M15.5 8.5h.01", "M12 12h.01", "M8.5 15.5h.01", "M15.5 15.5h.01"]} {...props} />,
             Grid: (props) => <IconBase d={["M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h6v6h-6z"]} {...props} />,
         };
-        const { MapPin, X, Package, Search, AlertCircle, CheckCircle, Upload, Edit3, Save, Plus, ImageIcon, Trash2, Pencil, Download, FileJson, Menu, ZoomIn, ZoomOut, ChevronDown, ExpandAll, CollapseAll, MapIcon, ListTree, Grid, Check, ClipboardCheck, Dice } = Icons;
+        const { MapPin, X, Package, Search, AlertCircle, CheckCircle, Upload, Edit3, Save, Plus, ImageIcon, Trash2, Pencil, Download, FileJson, Menu, ZoomIn, ZoomOut, ChevronDown, ExpandAll, CollapseAll, MapIcon, ListTree, Grid, Check, ClipboardCheck } = Icons;
 
         const INITIAL_DATA = [
             {
@@ -1049,40 +1058,30 @@
 
         const itemKey = (zone, item) => JSON.stringify([zone.id, item.id]);
 
-        // 盤點紀錄：{ id, type: 'full' | 'sample', startedAt, sample: [itemKey] | null, entries: { itemKey: { state, note, at } } }
+        // 盤點紀錄：{ id, type: 'full', startedAt, sample: null, entries: { itemKey: { state, note, at } } }
+        // type、sample 是舊版抽盤留下的欄位，固定值，讓新舊結果檔能互通
         // state 為 '' 代表取消過的勾選，合併多人結果時才能分辨誰比較新
         const STOCKTAKE_KEY = 'rgnz-stocktake';
         const STOCKTAKE_KIND = 'rgnz-stocktake';
-        const STOCKTAKE_TYPE = { full: '全盤', sample: '抽盤' };
         const parseStocktake = (value) => {
-            const valid = value && typeof value.id === 'string' && Object.hasOwn(STOCKTAKE_TYPE, value.type)
+            const valid = value && typeof value.id === 'string'
                 && Number.isFinite(Date.parse(value.startedAt))
-                && (value.type === 'full' || (Array.isArray(value.sample) && value.sample.every(key => typeof key === 'string')))
                 && value.entries && typeof value.entries === 'object' && !Array.isArray(value.entries)
                 && Object.values(value.entries).every(entry => entry && ['', 'ok', 'issue'].includes(entry.state)
                     && typeof entry.note === 'string' && Number.isFinite(entry.at));
             if (!valid) return null;
-            const { id, type, startedAt, sample, entries } = value;
-            return { id, type, startedAt, sample: type === 'full' ? null : sample, entries };
+            const { id, startedAt, entries } = value;
+            return { id, type: 'full', startedAt, sample: null, entries };
         };
         const loadStocktake = () => {
             try { return parseStocktake(JSON.parse(localStorage.getItem(STOCKTAKE_KEY))); } catch { return null; }
         };
         const mergeStocktakes = (current, incoming) => {
-            const type = current.type === 'sample' && incoming.type === 'sample' ? 'sample' : 'full';
             const entries = { ...current.entries };
             for (const [key, entry] of Object.entries(incoming.entries)) {
                 if (!entries[key] || entry.at > entries[key].at) entries[key] = entry;
             }
-            return { ...current, type, sample: type === 'full' ? null : [...new Set([...current.sample, ...incoming.sample])], entries };
-        };
-        const pickRandom = (list, count) => {
-            const pool = [...list];
-            for (let i = pool.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [pool[i], pool[j]] = [pool[j], pool[i]];
-            }
-            return pool.slice(0, count);
+            return { ...current, entries };
         };
         const downloadFile = (name, text, type) => {
             const url = URL.createObjectURL(new Blob([text], { type }));
@@ -1097,56 +1096,9 @@
         // 開頭是 = + - @ 的內容，Excel 會當成公式執行，前面補單引號
         const csvCell = (value) => `"${String(value ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
 
-        const StocktakeStart = ({ zones, onStart, onImport, onClose, ...rest }) => {
-            const [type, setType] = useState('full');
-            const [skipped, setSkipped] = useState(() => new Set());
-            const total = zones.reduce((sum, zone) => sum + zone.items.length, 0);
-            const pool = zones.filter(zone => !skipped.has(zone.id)).flatMap(zone => zone.items.map(item => itemKey(zone, item)));
-            const [amount, setAmount] = useState(String(Math.ceil(total * .2)));
-            const count = Math.min(pool.length, Math.max(0, Math.floor(Number(amount)) || 0));
-            const toggle = (id) => setSkipped(prev => {
-                const next = new Set(prev);
-                if (!next.delete(id)) next.add(id);
-                return next;
-            });
-            return (
-                <Sheet label="開始盤點" onClose={onClose} {...rest}>
-                    <div className="sheet-head">
-                        <h2>開始盤點</h2>
-                        <button onClick={onClose} aria-label="關閉開始盤點" className="control icon-only"><X size={20} /></button>
-                    </div>
-                    <div className="sheet-body">
-                        <Segment className="count-type" label="盤點方式" value={type} onChange={setType} options={[
-                            { value: 'full', text: '全盤', icon: ListTree },
-                            { value: 'sample', text: '抽盤', icon: Dice },
-                        ]} />
-                        {type === 'full' ? <p className="text-sm">逐項盤點全部 {total} 項財產。</p> : <>
-                            <label className="count-pick">隨機抽 <input type="number" inputMode="numeric" min="1" max={pool.length} value={amount} onChange={(e) => setAmount(e.target.value)} /> 項</label>
-                            <div className="chips" role="group" aria-label="抽盤比例">
-                                {[10, 20, 30, 50].map(percent => {
-                                    const value = Math.ceil(pool.length * percent / 100);
-                                    return <button key={percent} className="control" aria-pressed={count > 0 && count === value} onClick={() => setAmount(String(value))}>{percent}%</button>;
-                                })}
-                            </div>
-                            <p className="text-sm">從這些區域抽（共 {pool.length} 項）：</p>
-                            <div className="chips" role="group" aria-label="抽盤區域">
-                                {zones.filter(zone => zone.items.length > 0).map(zone => (
-                                    <button key={JSON.stringify(zone.id)} className="control" aria-pressed={!skipped.has(zone.id)} onClick={() => toggle(zone.id)}>{zone.name} {zone.items.length}</button>
-                                ))}
-                            </div>
-                        </>}
-                        <button className="control primary-action w-full" disabled={type === 'sample' && count === 0} onClick={() => onStart(type, type === 'sample' ? pickRandom(pool, count) : null)}>
-                            <ClipboardCheck size={18} /> {type === 'full' ? '開始全盤' : count > 0 ? `抽出 ${count} 項開始盤點` : '請先選擇要抽的數量與區域'}
-                        </button>
-                        <button className="control soft-action w-full" onClick={onImport}><FileJson size={16} /> 匯入盤點結果</button>
-                    </div>
-                </Sheet>
-            );
-        };
-
         // 內容重複兩份，位移一半時剛好接回開頭，看起來無限循環
         const Tape = () => (
-            <div className="tape" aria-hidden="true"><div>{[0, 1].map(half => <span key={half}>{'全盤 ／ 抽盤 ／ 打勾 ／ 回報問題 ／ '.repeat(12)}</span>)}</div></div>
+            <div className="tape" aria-hidden="true"><div>{[0, 1].map(half => <span key={half}>{'盤點 ／ 打勾 ／ 回報問題 ／ 匯出報表 ／ '.repeat(12)}</span>)}</div></div>
         );
 
         const CraneArt = (props) => (
@@ -1205,7 +1157,7 @@
             const [isCounting, setIsCounting] = useState(() => readSetting('rgnz-counting', ['off', 'on']) === 'on');
             const [countFilter, setCountFilter] = useState('all');
             const [touchedKeys, setTouchedKeys] = useState(() => new Set());
-            const [countSheet, setCountSheet] = useState(null);
+            const [showResult, setShowResult] = useState(false);
             const focusNoteKey = useRef(null);
             const storageWarned = useRef(false);
             const stocktakeInputRef = useRef(null);
@@ -1628,9 +1580,8 @@
                 if (oldKey && oldKey !== newKey) setStocktake(prev => {
                     if (!prev) return prev;
                     const { [oldKey]: entry, [newKey]: _, ...entries } = prev.entries;
-                    return { ...prev, entries: entry ? { ...entries, [newKey]: entry } : entries, sample: prev.sample && [...new Set(prev.sample.map(key => key === oldKey ? newKey : key))] };
+                    return { ...prev, entries: entry ? { ...entries, [newKey]: entry } : entries };
                 });
-                if (itemFormMode === 'add' && counting) addToSample(newKey);
                 setOpenZones(prev => new Set(prev).add(targetZoneId));
                 setItemFormMode('closed');
                 setOriginalItemId(null);
@@ -1643,7 +1594,7 @@
                     setStocktake(prev => {
                         if (!prev) return prev;
                         const { [removedKey]: _, ...entries } = prev.entries;
-                        return { ...prev, entries, sample: prev.sample && prev.sample.filter(key => key !== removedKey) };
+                        return { ...prev, entries };
                     });
                     setInventoryData(prevData => prevData.map(zone => zone.id === targetZoneId
                         ? { ...zone, items: zone.items.filter(item => item.id !== target.id) } : zone));
@@ -1757,31 +1708,28 @@
 
             // ---------- 盤點模式 ----------
             const counting = isCounting && stocktake;
-            const sampleKeys = useMemo(() => stocktake?.sample ? new Set(stocktake.sample) : null, [stocktake?.sample]);
-            const inScope = (key) => !sampleKeys || sampleKeys.has(key);
             const countState = (key) => stocktake?.entries[key]?.state ?? '';
             const sumUp = (zones) => {
                 const sum = { total: 0, ok: 0, issue: 0 };
                 for (const zone of zones) for (const item of zone.items) {
                     const key = itemKey(zone, item);
-                    if (!inScope(key)) continue;
                     sum.total++;
                     if (countState(key)) sum[countState(key)]++;
                 }
                 return { ...sum, done: sum.ok + sum.issue };
             };
             const countSum = sumUp(inventoryData);
+            const onlyIssues = countFilter === 'issue';
             // 篩選「未盤」時剛按下的項目先留在原位，才來得及寫問題或改回來
             const passesCount = (zone, item) => {
-                if (!counting) return true;
                 const key = itemKey(zone, item);
-                if (!inScope(key)) return Boolean(searchQuery) && countFilter === 'all';
+                // 一般模式的「有問題」：注意、維修、盤點回報過問題，以及異常區域裡的項目
+                if (!counting) return !onlyIssues || isErrorZone(zone) || ['warning', 'maintenance'].includes(item.status) || countState(key) === 'issue';
                 if (countFilter === 'all' || touchedKeys.has(key)) return true;
                 if (countFilter === 'issue' && isErrorZone(zone)) return true;
                 return countState(key) === (countFilter === 'todo' ? '' : 'issue');
             };
-            const onlyIssues = counting && countFilter === 'issue';
-            const passesZone = (zone) => !counting || countFilter === 'all' || (onlyIssues && isErrorZone(zone)) || zone.items.some(item => passesCount(zone, item));
+            const passesZone = (zone) => countFilter === 'all' || (onlyIssues && isErrorZone(zone)) || zone.items.some(item => passesCount(zone, item));
             const changeCountFilter = (filter) => {
                 setCountFilter(filter);
                 setTouchedKeys(new Set());
@@ -1793,26 +1741,24 @@
                 saveSetting('rgnz-counting', 'on');
             };
             const leaveCounting = () => {
-                setCountSheet(null);
+                changeCountFilter('all');
+                setShowResult(false);
                 setIsCounting(false);
                 saveSetting('rgnz-counting', 'off');
             };
-            const openStocktake = () => {
-                if (totalItems === 0) tell('請先匯入盤點資料，才能開始盤點。');
-                else if (stocktake) enterCounting();
-                else setCountSheet('start');
-            };
-            const startStocktake = (type, sample) => {
+            const startStocktake = () => {
                 const now = new Date();
-                setStocktake({ id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`, type, startedAt: now.toISOString(), sample, entries: {} });
-                setCountSheet(null);
+                setStocktake({ id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`, type: 'full', startedAt: now.toISOString(), sample: null, entries: {} });
+                setShowResult(false);
                 enterCounting();
             };
-            const restartStocktake = () => ask(`要清除目前 ${countSum.done} 項盤點紀錄，重新開始嗎？清除後無法復原，需要保留請先匯出結果。`, '清除並重新盤點', () => {
-                setStocktake(null);
-                leaveCounting();
-                setCountSheet('start');
-            });
+            const changeWorkMode = (mode) => {
+                if (mode === 'normal') leaveCounting();
+                else if (totalItems === 0) tell('請先匯入盤點資料，才能開始盤點。');
+                else if (stocktake) enterCounting();
+                else startStocktake();
+            };
+            const restartStocktake = () => ask(`要清除目前 ${countSum.done} 項盤點紀錄，重新開始嗎？清除後無法復原，需要保留請先匯出結果。`, '清除並重新盤點', startStocktake);
             const updateEntry = (key, change) => setStocktake(prev => {
                 const entry = prev.entries[key] ?? { state: '', note: '' };
                 return { ...prev, entries: { ...prev.entries, [key]: { ...entry, ...change(entry), at: Date.now() } } };
@@ -1822,9 +1768,8 @@
                 setTouchedKeys(prev => new Set(prev).add(key));
                 updateEntry(key, (entry) => ({ state: entry.state === state ? '' : state }));
             };
-            const addToSample = (key) => setStocktake(prev => prev?.sample && !prev.sample.includes(key) ? { ...prev, sample: [...prev.sample, key] } : prev);
-            const countRows = () => inventoryData.flatMap(zone => zone.items.map(item => ({ zone, item, key: itemKey(zone, item) }))).filter(({ key }) => inScope(key));
-            const resultName = () => `盤點結果_${STOCKTAKE_TYPE[stocktake.type]}_${new Date().toLocaleDateString('sv-SE')}`;
+            const countRows = () => inventoryData.flatMap(zone => zone.items.map(item => ({ zone, item, key: itemKey(zone, item) })));
+            const resultName = () => `盤點結果_${new Date().toLocaleDateString('sv-SE')}`;
             const exportStocktake = () => downloadFile(`${resultName()}.json`, JSON.stringify({ kind: STOCKTAKE_KIND, title: appTitle, stocktake }, null, 2), 'application/json');
             const exportReport = () => {
                 const rows = countRows().map(({ zone, item, key }) => {
@@ -1841,24 +1786,23 @@
                 if (!incoming) { tell('匯入失敗：請選擇從盤點模式匯出的結果檔。'); return; }
                 const known = new Set(inventoryData.flatMap(zone => zone.items.map(item => itemKey(zone, item))));
                 const marked = Object.keys(incoming.entries).filter(key => incoming.entries[key].state);
-                const listed = [...new Set([...(incoming.sample ?? []), ...marked])];
-                const missing = listed.filter(key => !known.has(key)).length;
-                if (known.size === 0 || (listed.length > 0 && missing === listed.length)) {
+                const missing = marked.filter(key => !known.has(key)).length;
+                if (known.size === 0 || (marked.length > 0 && missing === marked.length)) {
                     tell('這份結果和目前的財產資料對不上，請先匯入對應的盤點資料。');
                     return;
                 }
                 const use = (next, verb) => {
                     setStocktake(next);
-                    setCountSheet(null);
+                    setShowResult(false);
                     enterCounting();
-                    tell(`${verb} ${marked.length} 項${STOCKTAKE_TYPE[incoming.type]}紀錄。${missing ? `\n其中 ${missing} 項在目前的資料裡找不到，不會顯示。` : ''}`);
+                    tell(`${verb} ${marked.length} 項盤點紀錄。${missing ? `\n其中 ${missing} 項在目前的資料裡找不到，不會顯示。` : ''}`);
                 };
                 const hasRecords = stocktake && Object.values(stocktake.entries).some(entry => entry.state);
                 // 同一次盤點一律合併：就算勾選全取消了，也要保留「取消」這個較新的動作
                 if (stocktake?.id === incoming.id) use(mergeStocktakes(stocktake, incoming), '已合併');
                 else if (!hasRecords) use(incoming, '已匯入');
                 else setNotice({
-                    text: `這台裝置已有 ${countSum.done} 項${STOCKTAKE_TYPE[stocktake.type]}紀錄，匯入的是另一次盤點（${new Date(incoming.startedAt).toLocaleDateString('zh-TW')} ${STOCKTAKE_TYPE[incoming.type]}，${marked.length} 項）。\n取代會清掉這台的紀錄；合併時同一項以較新的為準。`,
+                    text: `這台裝置已有 ${countSum.done} 項盤點紀錄，匯入的是另一次盤點（${new Date(incoming.startedAt).toLocaleDateString('zh-TW')}，${marked.length} 項）。\n取代會清掉這台的紀錄；合併時同一項以較新的為準。`,
                     choices: [
                         { text: '合併', run: () => use(mergeStocktakes(stocktake, incoming), '已合併') },
                         { text: '取代', danger: true, run: () => use(incoming, '已匯入') },
@@ -1891,8 +1835,7 @@
             }, [stocktake]);
             const checkClass = (key) => counting && countState(key) ? `is-${countState(key)}` : '';
             const renderCheck = (key, item) => {
-                if (!counting) return null;
-                if (!inScope(key)) return <button className="control soft-action check-add" onClick={() => addToSample(key)}><Plus size={16} /> 加入抽盤</button>;
+                if (!counting) return onlyIssues && countState(key) === 'issue' ? <p className="check-report">盤點回報：{stocktake.entries[key].note.trim() || '（還沒填寫問題內容）'}</p> : null;
                 const state = countState(key);
                 return <>
                     <div className="check-buttons" role="group" aria-label={`盤點 ${item.name}`}>
@@ -1906,8 +1849,8 @@
             const shownBranches = searchResults.map(({ zone, items }) => {
                 // 只有區域名稱符合時，顯示該區域的全部項目
                 const base = items.length ? items : zone.items;
-                return { zone, base, items: base.filter(item => passesCount(zone, item)) };
-            }).filter(({ zone, items }) => !counting || items.length > 0 || (countFilter !== 'todo' && isErrorZone(zone)));
+                return { zone, items: base.filter(item => passesCount(zone, item)) };
+            }).filter(({ zone, items }) => (!counting && !onlyIssues) || items.length > 0 || (countFilter !== 'todo' && isErrorZone(zone)));
             // 只看有問題時，面板直接把項目列在區域下面
             const panelZones = searchResults.filter(({ zone }) => passesZone(zone)).map(({ zone, nameMatched, items }) =>
                 ({ zone, nameMatched, items: (onlyIssues && !searchQuery ? zone.items : items).filter(item => passesCount(zone, item)) }));
@@ -1924,19 +1867,18 @@
                     {issue > 0 && <span className="tag tag-issue">{issue} 項有問題</span>}
                 </>;
             };
-            const emptyText = counting && countFilter !== 'all' ? (countFilter === 'todo' ? '這裡都盤完了。' : '這裡目前沒有回報問題。') : null;
+            const emptyText = { todo: '這裡都盤完了。', issue: '這裡目前沒有有問題的項目。' }[countFilter] ?? null;
             const isMarked = (zone) => !['todo', undefined].includes(zoneState(zone));
             const markerClass = (zone) => isMarked(zone) ? 'marked' : counting && sumUp([zone]).total === 0 ? 'count-out' : '';
             const markerFace = (zone) => ({ 'done-issue': <Check strokeWidth="4.5" />, clear: <Check strokeWidth="4.5" />, error: <X strokeWidth="4.5" /> })[zoneState(zone)] ?? zoneNumber(zone);
             const shownSize = (zone) => isMarked(zone) ? `max(var(--mark-min), ${markerSize * 1.25}px)` : `${markerSize}px`;
-            const countButton = <button className="control primary-action" onClick={openStocktake}><ClipboardCheck size={16} /> {stocktake ? '繼續盤點' : '開始盤點'}</button>;
             const renderCountResult = () => {
                 const issues = countRows().filter(({ key }) => countState(key) === 'issue');
                 return (
-                    <Sheet label="盤點結果" onClose={() => setCountSheet(null)}>
+                    <Sheet label="盤點結果" onClose={() => setShowResult(false)}>
                         <div className="sheet-head">
-                            <h2>{STOCKTAKE_TYPE[stocktake.type]}結果</h2>
-                            <button onClick={() => setCountSheet(null)} aria-label="關閉盤點結果" className="control icon-only"><X size={20} /></button>
+                            <h2>盤點結果</h2>
+                            <button onClick={() => setShowResult(false)} aria-label="關閉盤點結果" className="control icon-only"><X size={20} /></button>
                         </div>
                         <div className="sheet-body">
                             <div className="count-sums">
@@ -1954,7 +1896,6 @@
                                 <button className="control danger-action" onClick={restartStocktake}><Trash2 size={16} /> 重新盤點</button>
                             </div>
                             <p className="text-sm">結果檔可以匯入其他裝置接著盤，或合併多人的結果。</p>
-                            <button className="control soft-action w-full" onClick={leaveCounting}>離開盤點模式</button>
                         </div>
                     </Sheet>
                 );
@@ -2049,6 +1990,13 @@
                     {renderCheck(itemKey(zone, item), item)}
                 </article>
             );
+            // 盤點模式的篩選在盤點進度列
+            const issueSwitch = !counting && !isEditing && totalItems > 0 && (
+                <Segment label="篩選項目" value={countFilter} onChange={changeCountFilter} options={[
+                    { value: 'all', text: '全部', icon: ListTree },
+                    { value: 'issue', text: '有問題', icon: AlertCircle },
+                ]} />
+            );
             const itemViewSwitch = (
                 <Segment label="項目顯示方式" value={itemView} onChange={changeItemView} options={[
                     { value: 'detail', text: '詳細', icon: Menu },
@@ -2059,6 +2007,7 @@
                 ? <div className="detail-list">{items.map(item => renderDetail(zone, item))}</div>
                 : <div className="gallery">{items.map(item => renderGalleryCard(zone, item))}</div>;
             const panelItems = activeZone ? activeZone.items.filter(item => passesCount(activeZone, item)) : [];
+            const panelHasItems = activeZone ? panelItems.length > 0 : panelZones.some(({ items }) => items.length > 0);
             const renderEmpty = (text) => (
                 <div className="empty">
                     <Package size={36} />
@@ -2068,7 +2017,7 @@
             );
             const NO_RESULT = '找不到符合的區域或財產，請試試其他關鍵字。';
 
-            const renderBranch = ({ zone, base, items }, index) => {
+            const renderBranch = ({ zone, items }, index) => {
                 const open = isZoneOpen(zone.id);
                 const countOf = (status) => zone.items.filter(item => item.status === status).length;
                 const bodyId = `branch-${index}`;
@@ -2081,7 +2030,7 @@
                                 <span className="branch-name">{zone.name}{counting && <span className="count-tags">{renderCountTags(zone)}</span>}</span>
                                 <span className="flex flex-wrap items-center justify-end gap-1">
                                     {!counting && <>{['warning', 'maintenance'].map(status => countOf(status) > 0 && <StatusBadge key={status} status={status} count={countOf(status)} />)}
-                                    <span className="tag">{base.length < zone.items.length ? `${base.length} / ${zone.items.length}` : zone.items.length} 項</span></>}
+                                    <span className="tag">{items.length < zone.items.length ? `${items.length} / ${zone.items.length}` : zone.items.length} 項</span></>}
                                     <StateBadge state={zoneState(zone)} />
                                 </span>
                                 <span className="branch-toggle"><ChevronDown size={20} /></span>
@@ -2186,7 +2135,7 @@
                                     <div className="welcome-copy">
                                         <h1>{appTitle}</h1>
                                         {stocktake
-                                            ? <p className="resume">上次的{STOCKTAKE_TYPE[stocktake.type]}紀錄還在，匯入盤點資料就能繼續。</p>
+                                            ? <p className="resume">上次的盤點紀錄還在，匯入盤點資料就能繼續。</p>
                                             : <p>匯入盤點資料，馬上開始。</p>}
                                         <div className="welcome-actions">
                                             <button className="control primary-action" onClick={() => dataInputRef.current.click()}><FileJson size={20} /> 匯入盤點資料</button>
@@ -2198,8 +2147,7 @@
                         </Sheet>
                     )}</Presence>
                     <Presence>{itemFormMode !== 'closed' && renderItemForm()}</Presence>
-                    <Presence>{countSheet === 'start' && <StocktakeStart zones={inventoryData} onStart={startStocktake} onImport={() => stocktakeInputRef.current.click()} onClose={() => setCountSheet(null)} />}</Presence>
-                    <Presence>{countSheet === 'result' && stocktake && renderCountResult()}</Presence>
+                    <Presence>{showResult && stocktake && renderCountResult()}</Presence>
                     <Presence>{notice && (
                         <Sheet className="notice" label="系統訊息" onClose={() => setNotice(null)}>
                             <p>{notice.text}</p>
@@ -2231,6 +2179,10 @@
                             { value: 'map', text: '大地圖', icon: MapIcon },
                             { value: 'list', text: '樹狀清單', icon: ListTree },
                         ]} />
+                        <Segment className="work-switch" label="工作模式" value={counting ? 'count' : 'normal'} onChange={changeWorkMode} options={[
+                            { value: 'normal', text: '一般', icon: Package },
+                            { value: 'count', text: '盤點', icon: ClipboardCheck },
+                        ]} />
                         <div className="toolbar-search">
                             <Search size={18} className="ml-4 shrink-0" aria-hidden="true" />
                             <input type="search" aria-label="搜尋區域、財產名稱或編號" placeholder="搜尋區域、財產名稱或編號"
@@ -2251,7 +2203,6 @@
                         }}>
                             <summary className="control soft-action" aria-label="工具" onClick={handleToolsClick}><Menu size={16} /> <span className="tool-text">工具</span></summary>
                             <div className="tool-popover">
-                                <button className="control" onClick={() => runTool(counting ? leaveCounting : openStocktake)}><ClipboardCheck size={16} /> {counting ? '離開盤點模式' : '盤點模式'}</button>
                                 <button className="control" onClick={() => runTool(() => dataInputRef.current.click())}><FileJson size={16} /> 匯入</button>
                                 <button className="control" onClick={() => runTool(handleExportData)}><Download size={16} /> 匯出</button>
                                 {!isEditing && <>
@@ -2267,7 +2218,7 @@
                     <Presence>{counting && (
                         <div className="fold shrink-0"><div><section className="count-bar" aria-label="盤點進度">
                             <div className="count-now">
-                                <span className="count-stat">{STOCKTAKE_TYPE[stocktake.type]} <b>{countSum.total}</b></span>
+                                <span className="count-stat">全盤 <b>{countSum.total}</b></span>
                                 <span className="count-stat good">已盤 <b>{countSum.done}</b></span>
                                 <span className="count-stat">未盤 <b>{countSum.total - countSum.done}</b></span>
                                 <span className={`count-stat ${countSum.issue > 0 ? 'bad' : ''}`}>有問題 <b>{countSum.issue}</b></span>
@@ -2279,7 +2230,7 @@
                                 { value: 'todo', text: '未盤', icon: ClipboardCheck },
                                 { value: 'issue', text: '有問題', icon: AlertCircle },
                             ]} />
-                            <button className="control primary-action" onClick={() => setCountSheet('result')}>盤點結果</button>
+                            <button className="control primary-action" onClick={() => setShowResult(true)}>盤點結果</button>
                             <div className="count-track" aria-hidden="true"><i style={{ width: `${countSum.ok / Math.max(countSum.total, 1) * 100}%` }} /><i style={{ width: `${countSum.issue / Math.max(countSum.total, 1) * 100}%` }} /></div>
                         </section></div></div>
                     )}</Presence>
@@ -2298,7 +2249,7 @@
                                             style={{ flex: Math.max(zone.items.length, 1), '--hot-share': `${zone.items.filter(needsAttention).length / Math.max(zone.items.length, 1) * 100}%` }} />)}
                                     </div>}
                                 </div>
-                                <div className="tree-switches">{!counting && totalItems > 0 && countButton}{itemViewSwitch}</div>
+                                <div className="tree-switches">{issueSwitch}{itemViewSwitch}</div>
                             </div>
                             {shownBranches.length > 0 ? shownBranches.map(renderBranch)
                                 : <div className="zone-branch">{renderEmpty(emptyText ?? (searchQuery ? NO_RESULT : '尚無區域。可匯入資料，或在編輯地圖時新增區域。'))}</div>}
@@ -2387,10 +2338,9 @@
                                     ) : (
                                         <div className="min-w-0 px-2">
                                             <h2 className="text-lg">{searchQuery ? '搜尋結果' : '區域清單'}</h2>
-                                            <p aria-live="polite" className="text-xs">{searchQuery ? `找到 ${resultCount} 筆結果` : counting && countFilter !== 'all' ? `顯示 ${panelZones.length} / ${inventoryData.length} 個區域` : `共 ${inventoryData.length} 個區域`}</p>
+                                            <p aria-live="polite" className="text-xs">{searchQuery ? `找到 ${resultCount} 筆結果` : countFilter !== 'all' ? `顯示 ${panelZones.length} / ${inventoryData.length} 個區域` : `共 ${inventoryData.length} 個區域`}</p>
                                         </div>
                                     )}
-                                    {!activeZone && !searchQuery && !counting && !isEditing && totalItems > 0 && <span className="ml-auto">{countButton}</span>}
                                     <button onClick={() => setIsSidebarOpen(false)} aria-label="關閉清單" className="control icon-only"><X size={20} /></button>
                                 </div>
                                 {activeZone && (
@@ -2421,11 +2371,11 @@
                                         <button onClick={handleDeleteZone} className="control danger-action w-full"><Trash2 size={14} /> 刪除此區域</button>
                                     </div></div></div>
                                 )}</Presence>
-                                {(activeZone ? panelItems.length > 0 : panelZones.some(({ items }) => items.length > 0)) && <div className="panel-tools">{itemViewSwitch}</div>}
+                                {(issueSwitch || panelHasItems) && <div className="panel-tools">{issueSwitch}{panelHasItems && itemViewSwitch}</div>}
                                 {activeZone ? (
                                     panelItems.length > 0
                                         ? <div className="detail-wrap">{renderItems(activeZone, panelItems)}</div>
-                                        : renderEmpty(emptyText ?? (counting && activeZone.items.length > 0 ? '這個區域沒有抽到項目。' : '此區域尚無項目。'))
+                                        : renderEmpty(emptyText ?? '此區域尚無項目。')
                                 ) : panelZones.length > 0 ? (
                                     <div className={itemView === 'detail' ? 'panel-list' : 'gallery'}>
                                         {panelZones.map(({ zone, nameMatched, items }) => <React.Fragment key={JSON.stringify(zone.id)}>
